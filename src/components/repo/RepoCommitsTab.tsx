@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -40,6 +41,29 @@ export function RepoCommitsTab({
   const [query, setQuery] = useState('');
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
   const [expandedSha, setExpandedSha] = useState<string | null>(null);
+  const [branchMenuOpen, setBranchMenuOpen] = useState(false);
+  const [branchQuery, setBranchQuery] = useState('');
+  const branchMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!branchMenuOpen) return;
+    function handlePointerDown(e: MouseEvent) {
+      if (branchMenuRef.current && !branchMenuRef.current.contains(e.target as Node)) {
+        setBranchMenuOpen(false);
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setBranchMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [branchMenuOpen]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -60,6 +84,14 @@ export function RepoCommitsTab({
     return Array.from(set).filter(Boolean);
   }, [defaultBranch, availableBranches, selectedBranch]);
 
+  const filteredBranchOptions = useMemo(() => {
+    const q = branchQuery.trim().toLowerCase();
+    if (!q) return branchOptions;
+    return branchOptions.filter((br) => br.toLowerCase().includes(q));
+  }, [branchOptions, branchQuery]);
+
+  const activeBranch = selectedBranch || defaultBranch;
+
   async function copySha(fullSha: string, shortSha: string) {
     try {
       await navigator.clipboard.writeText(fullSha);
@@ -76,23 +108,98 @@ export function RepoCommitsTab({
       {/* Controls bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="nb-surface-sm inline-flex items-center gap-2 px-3 py-1.5">
-            <GitBranch className="h-3.5 w-3.5 stroke-[2.5] shrink-0" aria-hidden="true" />
-            <label htmlFor="branch-select" className="sr-only">
-              Select branch
-            </label>
-            <select
-              id="branch-select"
-              value={selectedBranch || defaultBranch}
-              onChange={(e) => onBranchChange(e.target.value)}
-              className="bg-transparent font-mono text-xs font-bold text-[#111111] focus:outline-none max-w-[200px]"
+          <div ref={branchMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setBranchMenuOpen((open) => {
+                  const next = !open;
+                  if (next) setBranchQuery('');
+                  return next;
+                });
+              }}
+              aria-haspopup="listbox"
+              aria-expanded={branchMenuOpen}
+              aria-label={`Select branch (current: ${activeBranch})`}
+              className="nb-btn inline-flex items-center gap-2 bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#111111]"
             >
-              {branchOptions.map((br) => (
-                <option key={br} value={br} className="bg-white text-[#111111]">
-                  {br}
-                </option>
-              ))}
-            </select>
+              <GitBranch className="h-3.5 w-3.5 stroke-[2.5] shrink-0" aria-hidden="true" />
+              <span className="max-w-[200px] truncate">{activeBranch}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 stroke-[2.5] shrink-0 transition-transform duration-150 ${
+                  branchMenuOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {branchMenuOpen && (
+              <div className="nb-surface absolute left-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden bg-white">
+                {branchOptions.length > 6 && (
+                  <div className="border-b-2 border-[#111111] bg-[#F4F0E6] p-2">
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#525252] stroke-[2.5]"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={branchQuery}
+                        onChange={(e) => setBranchQuery(e.target.value)}
+                        placeholder="Find a branch…"
+                        autoFocus
+                        className="nb-input w-full pl-8 pr-2.5 py-1.5 font-mono text-xs font-bold placeholder:font-sans placeholder:font-normal placeholder:text-[#737373]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <ul
+                  role="listbox"
+                  aria-label="Branches"
+                  className="max-h-72 divide-y-2 divide-[#111111]/15 overflow-y-auto"
+                >
+                  {filteredBranchOptions.length === 0 ? (
+                    <li className="px-3 py-4 text-center text-xs font-medium text-[#525252]">
+                      No matching branches.
+                    </li>
+                  ) : (
+                    filteredBranchOptions.map((br) => {
+                      const isSelected = br === activeBranch;
+                      return (
+                        <li key={br} role="option" aria-selected={isSelected}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onBranchChange(br);
+                              setBranchMenuOpen(false);
+                              setBranchQuery('');
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left font-mono text-xs font-bold transition-colors ${
+                              isSelected
+                                ? 'bg-[#D8FF3E] text-[#111111]'
+                                : 'bg-white text-[#111111] hover:bg-[#F4F0E6]'
+                            }`}
+                          >
+                            <span className="truncate">{br}</span>
+                            <span className="flex shrink-0 items-center gap-1.5">
+                              {br === defaultBranch && (
+                                <span className="border border-[#111111] bg-white px-1.5 py-0.5 font-sans text-[10px] font-bold text-[#111111]">
+                                  default
+                                </span>
+                              )}
+                              {isSelected && (
+                                <Check className="h-3.5 w-3.5 stroke-[3] text-[#111111]" aria-hidden="true" />
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              </div>
+            )}
           </div>
 
           {data && (
