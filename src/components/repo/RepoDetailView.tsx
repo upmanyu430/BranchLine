@@ -64,6 +64,7 @@ export function RepoDetailView({
 
   const [insights, setInsights] = useState<InsightsResponse | null>(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState<string | null>(null);
 
   const [builds, setBuilds] = useState<BuildsResponse | null>(null);
   const [buildsLoading, setBuildsLoading] = useState(false);
@@ -86,6 +87,7 @@ export function RepoDetailView({
   useEffect(() => {
     setTab('overview');
     setInsights(null);
+    setInsightsError(null);
     setBuilds(null);
     setBuildsError(null);
     setWorktrees(null);
@@ -101,12 +103,13 @@ export function RepoDetailView({
   const loadInsights = useCallback(
     async (refresh = false) => {
       setInsightsLoading(true);
+      setInsightsError(null);
       try {
         const res = await fetchRepoInsights(owner, repo, refresh);
         setInsights(res);
         onRateLimitUpdate(res.rateLimit);
-      } catch {
-        // graceful fallback on insights
+      } catch (err) {
+        setInsightsError(err instanceof Error ? err.message : 'Failed to load insights.');
       } finally {
         setInsightsLoading(false);
       }
@@ -188,15 +191,15 @@ export function RepoDetailView({
 
   useEffect(() => {
     if (!overview) return;
-    if (tab === 'overview' && !insights && !insightsLoading) {
+    if (tab === 'overview' && !insights && !insightsLoading && !insightsError) {
       void loadInsights(false);
-    } else if (tab === 'builds' && !builds && !buildsLoading) {
+    } else if (tab === 'builds' && !builds && !buildsLoading && !buildsError) {
       void loadBuilds(false);
-    } else if (tab === 'worktrees' && !worktrees && !worktreesLoading) {
+    } else if (tab === 'worktrees' && !worktrees && !worktreesLoading && !worktreesError) {
       void loadWorktrees(false);
-    } else if (tab === 'merges' && !merges && !mergesLoading) {
+    } else if (tab === 'merges' && !merges && !mergesLoading && !mergesError) {
       void loadMerges(false);
-    } else if (tab === 'commits' && !commits && !commitsLoading) {
+    } else if (tab === 'commits' && !commits && !commitsLoading && !commitsError) {
       void loadCommits(commitBranch || defaultBranch, commitPage, false);
     }
   }, [
@@ -204,14 +207,19 @@ export function RepoDetailView({
     overview,
     insights,
     insightsLoading,
+    insightsError,
     builds,
     buildsLoading,
+    buildsError,
     worktrees,
     worktreesLoading,
+    worktreesError,
     merges,
     mergesLoading,
+    mergesError,
     commits,
     commitsLoading,
+    commitsError,
     commitBranch,
     commitPage,
     defaultBranch,
