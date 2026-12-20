@@ -1,0 +1,5 @@
+{
+  "name": "Branchline",
+  "description": "Production-grade GitHub repository progress dashboard for tracking builds, deployments, merges, active branch and PR worktrees, and commit velocity.",
+  "requestFramePermissions": []
+}

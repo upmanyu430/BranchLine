@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Neo-brutalist structural utilities (cleanly paired for light & dark mode) */
+.nb-surface {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0px 0px #111111;
+}
+
+.dark .nb-surface {
+  background-color: #1A1A1A;
+  border: 2px solid #EAE4D7;
+  box-shadow: 4px 4px 0px 0px #EAE4D7;
+}
+
+.nb-surface-sm {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0px 0px #111111;
+}
+
+.dark .nb-surface-sm {
+  background-color: #1A1A1A;
+  border: 2px solid #EAE4D7;
+  box-shadow: 2px 2px 0px 0px #EAE4D7;
+}
+
+.nb-tooltip {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0px 0px #111111;
+  color: #111111;
+}
+
+.dark .nb-tooltip {
+  background-color: #1A1A1A;
+  border: 2px solid #EAE4D7;
+  box-shadow: 3px 3px 0px 0px #EAE4D7;
+  color: #F4F0E8;
+}
+
+.nb-btn {
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0px 0px #111111;
+  transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px 0px #111111;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px #111111;
+}
+
+.dark .nb-btn {
+  border: 2px solid #EAE4D7;
+  box-shadow: 2px 2px 0px 0px #EAE4D7;
+}
+
+.dark .nb-btn:hover:not(:disabled) {
+  box-shadow: 3px 3px 0px 0px #EAE4D7;
+}
+
+.dark .nb-btn:active:not(:disabled) {
+  box-shadow: 0px 0px 0px 0px #EAE4D7;
+}
+
+.nb-input {
+  border: 2px solid #111111;
+  background-color: #FFFFFF;
+  color: #111111;
+  transition: box-shadow 120ms ease;
+}
+
+.nb-input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0px 0px #111111;
+}
+
+.dark .nb-input {
+  border: 2px solid #EAE4D7;
+  background-color: #141414;
+  color: #F4F0E8;
+}
+
+.dark .nb-input:focus {
+  box-shadow: 3px 3px 0px 0px #D8FF3E;
+}
+
+/* Crisp flat scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #111111;
+  border: 2px solid #F4F0E6;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #EAE4D7;
+  border: 2px solid #101010;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
