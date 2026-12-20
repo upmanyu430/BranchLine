@@ -234,7 +234,7 @@ export function OverviewView({
               >
                 Previous
               </button>
-              <span className="font-mono font-bold text-[#525252] tabular-nums">
+              <span className="font-mono font-bold text-[#525252] tabular-nums whitespace-nowrap">
                 {formatNumber(safePage)} / {formatNumber(totalPages)}
               </span>
               <button
@@ -283,9 +283,9 @@ export function OverviewView({
           <p className="text-xs font-bold text-[#111111]/75">
             Passing builds
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
+          <p className="mt-2 font-mono text-2xl xl:text-3xl font-bold tabular-nums text-[#111111] whitespace-nowrap">
             {formatNumber(aggregate.passing)}
-            <span className="opacity-45">/{formatNumber(aggregate.loaded || aggregate.total)}</span>
+            <span className="text-lg xl:text-2xl opacity-45">/{formatNumber(aggregate.loaded || aggregate.total)}</span>
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/80 tabular-nums">
             {aggregate.loaded === 0
@@ -463,7 +463,7 @@ export function OverviewView({
               >
                 Previous
               </button>
-              <span className="font-mono font-bold text-[#525252] tabular-nums">
+              <span className="font-mono font-bold text-[#525252] tabular-nums whitespace-nowrap">
                 {formatNumber(safePage)} / {formatNumber(totalPages)}
               </span>
               <button
@@ -623,15 +623,18 @@ export function OverviewView({
                       className="group cursor-pointer hover:bg-[#FAF7EE] transition-colors"
                     >
                       <td className="py-4 pl-4 pr-3 max-w-[340px]">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-bold text-[#111111] truncate" title={item.fullName}>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                          <span className="font-bold text-[#111111] truncate max-w-full" title={item.fullName}>
                             <span className="font-normal text-[#6B6B6B]">
                               {item.owner}/
                             </span>
                             {item.repo}
                           </span>
                           {ov?.latestRelease?.tagName && (
-                            <span className="font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap shrink-0">
+                            <span
+                              className="font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap max-w-[140px] truncate shrink-0"
+                              title={ov.latestRelease.tagName}
+                            >
                               {ov.latestRelease.tagName}
                             </span>
                           )}
@@ -824,7 +827,7 @@ export function OverviewView({
               >
                 Previous
               </button>
-              <span className="font-mono font-bold text-[#525252] tabular-nums">
+              <span className="font-mono font-bold text-[#525252] tabular-nums whitespace-nowrap">
                 {formatNumber(safePage)} / {formatNumber(totalPages)}
               </span>
               <button

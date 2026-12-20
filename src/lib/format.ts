@@ -5,10 +5,16 @@ export function formatNumber(n: number | null | undefined): string {
 
 export function formatCompact(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
-  return new Intl.NumberFormat(undefined, {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(n);
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`;
+  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 1_000) {
+    const k = abs / 1_000;
+    if (k >= 999.95) return `${sign}1M`;
+    return `${sign}${k.toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return formatNumber(n);
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
