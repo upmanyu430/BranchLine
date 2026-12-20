@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchUserRepos, validateRepo } from '../lib/githubApi';
-import { formatCompact, formatRelativeTime } from '../lib/format';
+import { formatCompact, formatNumber, formatRelativeTime } from '../lib/format';
 import type { UserRepoOption, WatchedRepo } from '../types/github';
 
 interface AddRepoModalProps {
@@ -40,6 +40,15 @@ export function AddRepoModal({
   const [userRepos, setUserRepos] = useState<UserRepoOption[]>([]);
   const [selectedNames, setSelectedNames] = useState<Set<string>>(new Set());
   const [repoFilter, setRepoFilter] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -299,7 +308,11 @@ export function AddRepoModal({
                   />
 
                   <ul className="max-h-60 divide-y-2 divide-[#111111] overflow-y-auto border-2 border-[#111111]">
-                    {filteredUserRepos.map((r) => {
+                    {filteredUserRepos.length === 0 ? (
+                      <li className="px-3 py-6 text-center text-xs font-medium text-[#525252]">
+                        No repositories match your filter.
+                      </li>
+                    ) : filteredUserRepos.map((r) => {
                       const alreadyAdded = existingSet.has(r.fullName.toLowerCase());
                       const checked = selectedNames.has(r.fullName);
                       return (
@@ -328,7 +341,7 @@ export function AddRepoModal({
                               </span>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 text-xs font-bold">
-                                  <span className="truncate font-mono">{r.repo}</span>
+                                  <span className="truncate font-mono" title={r.repo}>{r.repo}</span>
                                   {alreadyAdded && (
                                     <span className="text-[11px] font-normal opacity-70">
                                       Added
@@ -336,7 +349,7 @@ export function AddRepoModal({
                                   )}
                                 </div>
                                 {r.description && (
-                                  <p className="mt-0.5 truncate text-[11px] opacity-75">
+                                  <p dir="auto" title={r.description} className="mt-0.5 truncate text-[11px] opacity-75">
                                     {r.description}
                                   </p>
                                 )}
@@ -358,7 +371,7 @@ export function AddRepoModal({
 
                   <div className="flex items-center justify-between pt-1">
                     <span className="font-mono text-xs font-bold text-[#111111] tabular-nums">
-                      {selectedNames.size} selected
+                      {formatNumber(selectedNames.size)} selected
                     </span>
                     <div className="flex items-center gap-3">
                       <button

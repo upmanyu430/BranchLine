@@ -22,6 +22,7 @@ import {
   formatNumber,
   formatRelativeTime,
   languageColor,
+  pluralize,
   safeUrl,
 } from '../lib/format';
 import { BuildStatusIndicator } from './BuildStatusIndicator';
@@ -45,6 +46,8 @@ interface OverviewViewProps {
   onNotify: (msg: string) => void;
 }
 
+const PAGE_SIZE = 50;
+
 export function OverviewView({
   watchlist,
   groups,
@@ -65,7 +68,12 @@ export function OverviewView({
   const [sortField, setSortField] = useState<SortField>('pushed');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [exportOpen, setExportOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, statusFilter, groupFilter, sortField, sortDir, watchlist.length]);
 
   useEffect(() => {
     if (!exportOpen) return;
@@ -164,6 +172,13 @@ export function OverviewView({
     return filtered;
   }, [watchlist, overviews, query, groupFilter, statusFilter, sortField, sortDir]);
 
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRows = useMemo(
+    () => rows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [rows, safePage],
+  );
+
   function toggleSort(field: SortField) {
     if (sortField === field) {
       setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
@@ -204,6 +219,35 @@ export function OverviewView({
             Restore sample repos
           </button>
         </div>
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
+            <span className="font-mono font-bold text-[#111111] tabular-nums">
+              Showing {formatNumber((safePage - 1) * PAGE_SIZE + 1)}–
+              {formatNumber(Math.min(safePage * PAGE_SIZE, rows.length))} of {formatNumber(rows.length)}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="font-mono font-bold text-[#525252] tabular-nums">
+                {formatNumber(safePage)} / {formatNumber(totalPages)}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -228,10 +272,10 @@ export function OverviewView({
             Tracked repos
           </p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {aggregate.total}
+            {formatNumber(aggregate.total)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252]">
-            {aggregate.loaded} synced
+            {formatNumber(aggregate.loaded)} synced
           </p>
         </div>
 
@@ -240,16 +284,16 @@ export function OverviewView({
             Passing builds
           </p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {aggregate.passing}
-            <span className="opacity-45">/{aggregate.loaded || aggregate.total}</span>
+            {formatNumber(aggregate.passing)}
+            <span className="opacity-45">/{formatNumber(aggregate.loaded || aggregate.total)}</span>
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/80 tabular-nums">
             {aggregate.loaded === 0
               ? 'Not synced'
               : aggregate.failed > 0
-                ? `${aggregate.failed} failed`
+                ? `${formatNumber(aggregate.failed)} failed`
                 : aggregate.building > 0
-                  ? `${aggregate.building} building`
+                  ? `${formatNumber(aggregate.building)} building`
                   : aggregate.passing > 0
                     ? 'All green'
                     : 'No CI runs'}
@@ -264,7 +308,7 @@ export function OverviewView({
             {formatNumber(aggregate.mergedPrs)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
-            {formatNumber(aggregate.openPrs)} open PRs
+            {formatNumber(aggregate.openPrs)} open {pluralize(aggregate.openPrs, 'PR')}
           </p>
         </div>
 
@@ -308,7 +352,7 @@ export function OverviewView({
                     : 'text-[#111111] hover:bg-[#F4F0E6]'
                 }`}
               >
-                {opt.label} <span className="opacity-70">{opt.count}</span>
+                {opt.label} <span className="opacity-70">{formatNumber(opt.count)}</span>
               </button>
             ))}
           </div>
@@ -404,6 +448,35 @@ export function OverviewView({
             )}
           </div>
         </div>
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
+            <span className="font-mono font-bold text-[#111111] tabular-nums">
+              Showing {formatNumber((safePage - 1) * PAGE_SIZE + 1)}–
+              {formatNumber(Math.min(safePage * PAGE_SIZE, rows.length))} of {formatNumber(rows.length)}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="font-mono font-bold text-[#525252] tabular-nums">
+                {formatNumber(safePage)} / {formatNumber(totalPages)}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="nb-surface overflow-hidden">
@@ -473,7 +546,7 @@ export function OverviewView({
                   </td>
                 </tr>
               ) : (
-                rows.map((item) => {
+                pagedRows.map((item) => {
                   const key = item.fullName.toLowerCase();
                   const ov = overviews[key];
                   const isLoading = Boolean(loadingMap[key]) && !ov;
@@ -551,7 +624,7 @@ export function OverviewView({
                     >
                       <td className="py-4 pl-4 pr-3 max-w-[340px]">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-bold text-[#111111] truncate">
+                          <span className="font-bold text-[#111111] truncate" title={item.fullName}>
                             <span className="font-normal text-[#6B6B6B]">
                               {item.owner}/
                             </span>
@@ -563,7 +636,7 @@ export function OverviewView({
                             </span>
                           )}
                           {item.group && (
-                            <span className="border border-[#111111] bg-[#F4F0E6] px-1.5 py-0.5 text-[10px] font-bold text-[#111111] whitespace-nowrap shrink-0">
+                            <span dir="auto" className="border border-[#111111] bg-[#F4F0E6] px-1.5 py-0.5 text-[10px] font-bold text-[#111111] whitespace-nowrap shrink-0 max-w-[120px] truncate" title={item.group}>
                               {item.group}
                             </span>
                           )}
@@ -613,10 +686,10 @@ export function OverviewView({
                         {ov ? (
                           <div>
                             <span className="font-mono text-sm font-bold tabular-nums text-[#111111]">
-                              {ov.prSummary.mergedRecent}
+                              {formatNumber(ov.prSummary.mergedRecent)}
                             </span>
                             <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums">
-                              {ov.openPrCount} open
+                              {formatNumber(ov.openPrCount)} open
                             </p>
                           </div>
                         ) : (
@@ -628,10 +701,10 @@ export function OverviewView({
                         {ov ? (
                           <div>
                             <span className="font-mono text-sm font-bold tabular-nums text-[#111111]">
-                              {ov.branchesCapped ? `${ov.activeWorktreeCount}+` : ov.activeWorktreeCount}
+                              {ov.branchesCapped ? `${formatNumber(ov.activeWorktreeCount)}+` : formatNumber(ov.activeWorktreeCount)}
                             </span>
                             <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums">
-                              {ov.branchesCapped ? `${ov.branchCount}+` : ov.branchCount} br
+                              {ov.branchesCapped ? `${formatNumber(ov.branchCount)}+` : formatNumber(ov.branchCount)} br
                             </p>
                           </div>
                         ) : (
@@ -736,6 +809,35 @@ export function OverviewView({
             </tbody>
           </table>
         </div>
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
+            <span className="font-mono font-bold text-[#111111] tabular-nums">
+              Showing {formatNumber((safePage - 1) * PAGE_SIZE + 1)}–
+              {formatNumber(Math.min(safePage * PAGE_SIZE, rows.length))} of {formatNumber(rows.length)}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="font-mono font-bold text-[#525252] tabular-nums">
+                {formatNumber(safePage)} / {formatNumber(totalPages)}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="nb-btn bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <p className="text-xs font-medium text-[#525252]">

@@ -1,15 +1,18 @@
+import { useId } from 'react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { SparklinePoint } from '../types/github';
+import { formatNumber } from '../lib/format';
 
 export function Sparkline({
   data,
   ready,
-  idSuffix,
 }: {
   data: SparklinePoint[];
   ready: boolean;
-  idSuffix: string;
+  idSuffix?: string;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+
   if (!ready || data.length === 0) {
     return (
       <div className="flex h-8 w-28 items-center justify-center font-mono text-[11px] text-[#525252]">
@@ -18,7 +21,7 @@ export function Sparkline({
     );
   }
 
-  const gradId = `spark-${idSuffix.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const gradId = `spark-${uid}`;
   const hasActivity = data.some((d) => d.commits > 0);
 
   return (
@@ -36,13 +39,13 @@ export function Sparkline({
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const pt = payload[0].payload as SparklinePoint;
-              const dateLabel = new Date(pt.week).toLocaleDateString('en-US', {
+              const dateLabel = new Intl.DateTimeFormat(undefined, {
                 month: 'short',
                 day: 'numeric',
-              });
+              }).format(new Date(pt.week));
               return (
                 <div className="nb-tooltip px-2 py-1 text-[11px] font-bold">
-                  <span className="font-mono tabular-nums">{pt.commits}</span>{' '}
+                  <span className="font-mono tabular-nums">{formatNumber(pt.commits)}</span>{' '}
                   <span className="font-normal opacity-75">· {dateLabel}</span>
                 </div>
               );

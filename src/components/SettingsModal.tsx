@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Download,
@@ -16,6 +16,7 @@ import {
   requestNotificationPermission,
 } from '../lib/notifications';
 import { downloadWatchlistJson } from '../lib/exportReport';
+import { formatNumber } from '../lib/format';
 
 interface SettingsModalProps {
   open: boolean;
@@ -58,6 +59,15 @@ export function SettingsModal({
   const [tokenDraft, setTokenDraft] = useState(sessionToken);
   const [showToken, setShowToken] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -151,7 +161,7 @@ export function SettingsModal({
               </label>
               {rateLimit && (
                 <span className="font-mono text-[11px] font-bold text-[#525252] tabular-nums">
-                  {rateLimit.remaining}/{rateLimit.limit} req/hr
+                  {formatNumber(rateLimit.remaining)}/{formatNumber(rateLimit.limit)} req/hr
                 </span>
               )}
             </div>

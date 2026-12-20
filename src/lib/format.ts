@@ -1,69 +1,96 @@
 export function formatNumber(n: number | null | undefined): string {
-  if (n === null || n === undefined || Number.isNaN(n)) return '—';
-  return new Intl.NumberFormat('en-US').format(n);
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
+  return new Intl.NumberFormat().format(n);
 }
 
 export function formatCompact(n: number | null | undefined): string {
-  if (n === null || n === undefined || Number.isNaN(n)) return '—';
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
-  return String(n);
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
+  return new Intl.NumberFormat(undefined, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(n);
 }
+
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  const rule = new Intl.PluralRules().select(count);
+  return rule === 'one' ? singular : plural;
+}
+
+const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 
 export function formatRelativeTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const ts = Date.parse(iso);
   if (Number.isNaN(ts)) return '—';
-  const diffSec = Math.round((Date.now() - ts) / 1000);
-  if (diffSec < 60) return 'just now';
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDay = Math.floor(diffHr / 24);
-  if (diffDay < 30) return `${diffDay}d ago`;
-  const diffMo = Math.floor(diffDay / 30);
-  if (diffMo < 12) return `${diffMo}mo ago`;
-  return `${Math.floor(diffMo / 12)}y ago`;
+  const diffSec = Math.round((ts - Date.now()) / 1000);
+  const absSec = Math.abs(diffSec);
+
+  if (absSec < 45) return diffSec < 0 ? 'just now' : 'in a moment';
+  if (absSec < 3600) {
+    return rtf.format(Math.round(diffSec / 60), 'minute');
+  }
+  if (absSec < 86400) {
+    return rtf.format(Math.round(diffSec / 3600), 'hour');
+  }
+  const diffDays = Math.round(diffSec / 86400);
+  if (Math.abs(diffDays) < 30) {
+    return rtf.format(diffDays, 'day');
+  }
+  const diffMonths = Math.round(diffDays / 30);
+  if (Math.abs(diffMonths) < 12) {
+    return rtf.format(diffMonths, 'month');
+  }
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(ts));
 }
 
 export function formatResetTime(timestampMs: number | null | undefined): string {
-  if (!timestampMs) return 'shortly';
+  if (!timestampMs || !Number.isFinite(timestampMs)) return 'shortly';
   const diffSec = Math.round((timestampMs - Date.now()) / 1000);
   if (diffSec <= 30) return 'shortly';
   if (diffSec < 60) return `in ${diffSec}s`;
   const diffMin = Math.ceil(diffSec / 60);
   if (diffMin < 60) return `in ${diffMin}m`;
   const diffHr = Math.round(diffMin / 60);
-  return `in ${diffHr}h`;
+  if (diffHr < 48) return `in ${diffHr}h`;
+  return `in ${Math.round(diffHr / 24)}d`;
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const ts = Date.parse(iso);
   if (Number.isNaN(ts)) return '—';
-  return new Date(ts).toLocaleString('en-US', {
+  return new Intl.DateTimeFormat(undefined, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  }).format(new Date(ts));
 }
 
 export function formatDuration(seconds: number | null | undefined): string {
-  if (seconds === null || seconds === undefined || Number.isNaN(seconds) || seconds < 0) return '—';
-  if (seconds < 60) return `${seconds}s`;
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds < 0) {
+    return '—';
+  }
+  const rounded = Math.round(seconds);
+  if (rounded < 60) return `${rounded}s`;
+  const mins = Math.floor(rounded / 60);
+  const secs = rounded % 60;
   if (mins < 60) return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
   const hrs = Math.floor(mins / 60);
   const remMins = mins % 60;
-  return `${hrs}h ${remMins}m`;
+  if (hrs < 48) return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`;
+  const days = Math.floor(hrs / 24);
+  const remHrs = hrs % 24;
+  return remHrs > 0 ? `${formatNumber(days)}d ${remHrs}h` : `${formatNumber(days)}d`;
 }
 
 export function formatHours(hours: number | null | undefined): string {
-  if (hours === null || hours === undefined || Number.isNaN(hours)) return '—';
+  if (hours === null || hours === undefined || !Number.isFinite(hours) || hours < 0) return '—';
   if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}m`;
   if (hours < 48) return `${hours.toFixed(1).replace(/\.0$/, '')}h`;
   return `${(hours / 24).toFixed(1).replace(/\.0$/, '')}d`;

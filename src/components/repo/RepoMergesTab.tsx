@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import type { MergesResponse, PrDetailsResponse, RateLimitInfo } from '../../types/github';
 import { fetchPrDetails } from '../../lib/githubApi';
-import { formatHours, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
+import { formatHours, formatNumber, formatRelativeTime, pluralize, safeUrl } from '../../lib/format';
 
 type PrFilter = 'all' | 'merged' | 'open' | 'closed';
 
@@ -121,7 +121,7 @@ export function RepoMergesTab({
             {formatNumber(data.summary.totalMergedExact ?? data.summary.mergedRecent)}
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/75 tabular-nums">
-            {data.summary.mergedRecent} in last {data.summary.sampleSize} PRs
+            {formatNumber(data.summary.mergedRecent)} in last {formatNumber(data.summary.sampleSize)} {pluralize(data.summary.sampleSize, 'PR')}
           </p>
         </div>
 
@@ -213,10 +213,10 @@ export function RepoMergesTab({
                     <div className="nb-tooltip px-3 py-2 text-xs font-bold">
                       <p className="opacity-70">Week of {pt.label}</p>
                       <p className="mt-1 font-mono tabular-nums text-[#15803D]">
-                        {pt.merged} merged
+                        {formatNumber(pt.merged)} merged
                       </p>
                       <p className="font-mono tabular-nums text-[#2563EB]">
-                        {pt.opened} opened
+                        {formatNumber(pt.opened)} opened
                       </p>
                     </div>
                   );
@@ -244,7 +244,7 @@ export function RepoMergesTab({
                     : 'text-[#111111] hover:bg-[#F4F0E6]'
                 }`}
               >
-                {opt.label} <span className="opacity-70">{opt.count}</span>
+                {opt.label} <span className="opacity-70">{formatNumber(opt.count)}</span>
               </button>
             ))}
           </div>
@@ -337,7 +337,10 @@ export function RepoMergesTab({
                             {pr.labels.length > 0 && ` · ${pr.labels.join(', ')}`}
                           </p>
                         </td>
-                        <td className="hidden lg:table-cell py-3 px-3 font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap max-w-[240px] truncate">
+                        <td
+                          className="hidden lg:table-cell py-3 px-3 font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap max-w-[240px] truncate"
+                          title={`${pr.headRef} → ${pr.baseRef}`}
+                        >
                           {pr.headRef} → {pr.baseRef}
                         </td>
                         <td className="py-3 px-3 text-right font-mono font-bold tabular-nums text-[#111111] whitespace-nowrap">
@@ -358,6 +361,7 @@ export function RepoMergesTab({
                               }`}
                               title="Toggle review and diff details"
                               aria-label={`Toggle details for PR #${pr.number}`}
+                              aria-expanded={isExpanded}
                             >
                               <ChevronDown
                                 className={`h-3.5 w-3.5 stroke-[2.5] transition-transform ${
@@ -409,15 +413,15 @@ export function RepoMergesTab({
                                         : 'No reviews'}
                                 </span>
                                 <span className="font-mono font-bold tabular-nums">
-                                  <span className="text-[#15803D]">+{details.additions}</span>
+                                  <span className="text-[#15803D]">+{formatNumber(details.additions)}</span>
                                   <span className="mx-1 text-[#737373]">/</span>
-                                  <span className="text-[#9F1239]">-{details.deletions}</span>
+                                  <span className="text-[#9F1239]">-{formatNumber(details.deletions)}</span>
                                 </span>
                                 <span className="font-bold text-[#525252] tabular-nums">
-                                  {details.changedFiles} files
+                                  {formatNumber(details.changedFiles)} {pluralize(details.changedFiles, 'file')}
                                 </span>
                                 <span className="font-bold text-[#525252] tabular-nums">
-                                  {details.comments} comments
+                                  {formatNumber(details.comments)} {pluralize(details.comments, 'comment')}
                                 </span>
                                 {details.reviewers.length > 0 && (
                                   <span className="text-[#525252]">

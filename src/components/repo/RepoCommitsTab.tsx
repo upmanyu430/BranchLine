@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { CommitsResponse } from '../../types/github';
 import { formatDateTime, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
+import { Avatar } from '../Avatar';
 
 export function RepoCommitsTab({
   data,
@@ -271,6 +272,9 @@ export function RepoCommitsTab({
                           {commit.body ? (
                             <button
                               type="button"
+                              aria-expanded={isExpanded}
+                              dir="auto"
+                              title={commit.message}
                               onClick={() =>
                                 setExpandedSha(isExpanded ? null : commit.fullSha)
                               }
@@ -279,21 +283,19 @@ export function RepoCommitsTab({
                               {commit.message}
                             </button>
                           ) : (
-                            <span className="text-sm font-bold text-[#111111] truncate">
+                            <span dir="auto" title={commit.message} className="text-sm font-bold text-[#111111] truncate">
                               {commit.message}
                             </span>
                           )}
                         </div>
 
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525252]">
-                          {commit.authorAvatar && (
-                            <img
-                              src={commit.authorAvatar}
-                              alt={commit.authorName}
-                              referrerPolicy="no-referrer"
-                              className="h-4 w-4 object-cover border border-[#111111]"
-                            />
-                          )}
+                          <Avatar
+                            src={commit.authorAvatar}
+                            alt={commit.authorName || commit.authorLogin || '?'}
+                            className="h-4 w-4 border"
+                            textClassName="text-[8px]"
+                          />
                           <span className="font-bold text-[#111111]">
                             {commit.authorLogin || commit.authorName}
                           </span>
@@ -318,7 +320,7 @@ export function RepoCommitsTab({
                         </div>
 
                         {isExpanded && commit.body && (
-                          <pre className="bl-row-reveal mt-2.5 whitespace-pre-wrap border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111]">
+                          <pre dir="auto" className="bl-row-reveal mt-2.5 whitespace-pre-wrap [overflow-wrap:anywhere] border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111]">
                             {commit.body}
                           </pre>
                         )}
@@ -360,7 +362,7 @@ export function RepoCommitsTab({
           {data && (page > 1 || data.hasNextPage) && (
             <div className="flex items-center justify-between border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
               <span className="font-mono font-bold text-[#111111] tabular-nums">
-                Page {page}
+                Page {formatNumber(page)}
               </span>
               <div className="flex items-center gap-2.5">
                 <button

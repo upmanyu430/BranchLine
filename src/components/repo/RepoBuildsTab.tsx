@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { ChevronDown, ExternalLink, Loader2, Rocket, Tag } from 'lucide-react';
 import type { BuildJob, BuildsResponse, BuildState, RateLimitInfo } from '../../types/github';
 import { fetchBuildJobs } from '../../lib/githubApi';
-import { formatDuration, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
+import { formatDuration, formatNumber, formatRelativeTime, pluralize, safeUrl } from '../../lib/format';
 import { BuildStatusIndicator } from '../BuildStatusIndicator';
 
 type RunFilter = 'all' | 'passing' | 'building' | 'failed';
@@ -102,7 +102,7 @@ export function RepoBuildsTab({
             {data.summary.passRate !== null ? `${data.summary.passRate}%` : '—'}
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/75 tabular-nums">
-            Last {data.summary.sampleSize} runs
+            Last {formatNumber(data.summary.sampleSize)} {pluralize(data.summary.sampleSize, 'run')}
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export function RepoBuildsTab({
             {formatNumber(data.totalRuns)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
-            {data.workflows.length} active workflows
+            {formatNumber(data.workflows.length)} active {pluralize(data.workflows.length, 'workflow')}
           </p>
         </div>
 
@@ -129,10 +129,10 @@ export function RepoBuildsTab({
         <div className="p-4 sm:p-5">
           <p className="text-xs font-bold text-[#525252]">Deployments</p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {data.deployments.length}
+            {formatNumber(data.deployments.length)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252]">
-            {data.releases.length} recent releases
+            {formatNumber(data.releases.length)} recent {pluralize(data.releases.length, 'release')}
           </p>
         </div>
       </section>
@@ -158,12 +158,12 @@ export function RepoBuildsTab({
                   key={`${s.context}-${s.updatedAt || ''}`}
                   className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <span className="font-bold text-[#111111]">
                       {s.context}
                     </span>
                     {s.description && (
-                      <span className="ml-2 text-[#525252]">
+                      <span dir="auto" className="ml-2 text-[#525252]">
                         {s.description}
                       </span>
                     )}
@@ -205,7 +205,7 @@ export function RepoBuildsTab({
                       : 'text-[#111111] hover:bg-[#F4F0E6]'
                   }`}
                 >
-                  {opt.label} <span className="opacity-70">{opt.count}</span>
+                  {opt.label} <span className="opacity-70">{formatNumber(opt.count)}</span>
                 </button>
               ))}
             </div>
@@ -237,7 +237,7 @@ export function RepoBuildsTab({
             )}
           </div>
           <span className="font-mono text-xs font-bold text-[#525252] tabular-nums">
-            {filteredRuns.length} workflow runs
+            {formatNumber(filteredRuns.length)} workflow {pluralize(filteredRuns.length, 'run')}
           </span>
         </div>
 
@@ -317,6 +317,7 @@ export function RepoBuildsTab({
                               }`}
                               title="Toggle jobs and failed steps"
                               aria-label={`Toggle jobs for run ${run.runNumber}`}
+                              aria-expanded={isExpanded}
                             >
                               <ChevronDown
                                 className={`h-3.5 w-3.5 stroke-[2.5] transition-transform ${
@@ -385,7 +386,7 @@ export function RepoBuildsTab({
                                           {failedSteps.map((st) => (
                                             <p
                                               key={st.number}
-                                              className="font-mono text-[11px] font-bold text-[#9F1239]"
+                                              className="font-mono text-[11px] font-bold text-[#9F1239] [overflow-wrap:anywhere]"
                                             >
                                               ✗ Step {st.number}: {st.name}
                                             </p>
@@ -467,6 +468,7 @@ export function RepoBuildsTab({
                         {hasNotes ? (
                           <button
                             type="button"
+                            aria-expanded={isExpanded}
                             onClick={() => setExpandedReleaseId(isExpanded ? null : rel.id)}
                             className="inline-flex items-center gap-1.5 font-mono font-bold text-[#111111] hover:underline"
                           >

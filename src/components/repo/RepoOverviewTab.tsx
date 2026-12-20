@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -14,8 +15,10 @@ import {
   formatNumber,
   formatRelativeTime,
   languageColor,
+  pluralize,
   safeUrl,
 } from '../../lib/format';
+import { Avatar } from '../Avatar';
 import { BuildStatusIndicator } from '../BuildStatusIndicator';
 
 interface RepoOverviewTabProps {
@@ -31,6 +34,7 @@ export function RepoOverviewTab({
   insightsLoading,
   onNavigateTab,
 }: RepoOverviewTabProps) {
+  const areaGradId = `commit-area-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const buildUrl = safeUrl(overview.latestBuild?.url);
   const releaseUrl = safeUrl(overview.latestRelease?.url);
 
@@ -51,7 +55,7 @@ export function RepoOverviewTab({
           <p className="mt-2 text-xs font-bold text-[#111111] tabular-nums">
             {overview.recentPassRate !== null
               ? `${overview.recentPassRate}% pass rate`
-              : `${overview.totalWorkflowRuns} workflow runs`}
+              : `${formatNumber(overview.totalWorkflowRuns)} workflow ${pluralize(overview.totalWorkflowRuns, 'run')}`}
           </p>
         </button>
 
@@ -67,7 +71,7 @@ export function RepoOverviewTab({
             {formatNumber(overview.prSummary.mergedRecent)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
-            {overview.openPrCount} open · {overview.prSummary.closedRecent} closed
+            {formatNumber(overview.openPrCount)} open · {formatNumber(overview.prSummary.closedRecent)} closed
           </p>
         </button>
 
@@ -81,11 +85,12 @@ export function RepoOverviewTab({
           </p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {overview.branchesCapped
-              ? `${overview.activeWorktreeCount}+`
+              ? `${formatNumber(overview.activeWorktreeCount)}+`
               : formatNumber(overview.activeWorktreeCount)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
-            {overview.branchesCapped ? `${overview.branchCount}+` : overview.branchCount} branches · {overview.openPrCount} open PRs
+            {overview.branchesCapped ? `${formatNumber(overview.branchCount)}+` : formatNumber(overview.branchCount)}{' '}
+            {pluralize(overview.branchCount, 'branch', 'branches')} · {formatNumber(overview.openPrCount)} open {pluralize(overview.openPrCount, 'PR')}
           </p>
         </button>
 
@@ -135,7 +140,7 @@ export function RepoOverviewTab({
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={insights.activity} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="commitAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#2563EB" stopOpacity={0.38} />
                       <stop offset="100%" stopColor="#2563EB" stopOpacity={0.05} />
                     </linearGradient>
@@ -166,7 +171,7 @@ export function RepoOverviewTab({
                         <div className="nb-tooltip px-3 py-2 text-xs font-bold">
                           <p className="opacity-70">Week of {pt.label}</p>
                           <p className="mt-0.5 font-mono tabular-nums text-sm">
-                            {pt.commits} commits
+                            {formatNumber(pt.commits)} {pluralize(pt.commits, 'commit')}
                           </p>
                         </div>
                       );
@@ -177,7 +182,7 @@ export function RepoOverviewTab({
                     dataKey="commits"
                     stroke="#2563EB"
                     strokeWidth={2.5}
-                    fill="url(#commitAreaGrad)"
+                    fill={`url(#${areaGradId})`}
                     isAnimationActive={false}
                   />
                 </AreaChart>
@@ -212,11 +217,11 @@ export function RepoOverviewTab({
                     {formatDuration(overview.latestBuild.durationSec)}
                   </span>
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-[#111111] line-clamp-2">
+                <div className="min-w-0">
+                  <p dir="auto" className="text-sm font-bold text-[#111111] line-clamp-2 [overflow-wrap:anywhere]">
                     {overview.latestBuild.displayTitle}
                   </p>
-                  <p className="mt-1 text-xs text-[#525252]">
+                  <p className="mt-1 text-xs text-[#525252] [overflow-wrap:anywhere]">
                     {overview.latestBuild.name}
                     {overview.latestBuild.branch && (
                       <>
@@ -293,7 +298,7 @@ export function RepoOverviewTab({
                 <p className="text-xs font-bold text-[#525252]">
                   Latest commit on <span className="font-mono">{overview.defaultBranch}</span>
                 </p>
-                <p className="mt-1 text-xs font-bold text-[#111111] truncate">
+                <p dir="auto" className="mt-1 text-xs font-bold text-[#111111] truncate" title={overview.latestCommit.message}>
                   {overview.latestCommit.message}
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-[#525252]">
@@ -366,7 +371,7 @@ export function RepoOverviewTab({
                   <div
                     key={lang.name}
                     style={{
-                      width: `${Math.max(lang.percent, 0.8)}%`,
+                      flexGrow: Math.max(lang.percent, 0.5),
                       backgroundColor: languageColor(lang.name),
                     }}
                     title={`${lang.name}: ${lang.percent}%`}
@@ -411,16 +416,7 @@ export function RepoOverviewTab({
                 return (
                   <li key={c.login} className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      {c.avatarUrl ? (
-                        <img
-                          src={c.avatarUrl}
-                          alt={c.login}
-                          referrerPolicy="no-referrer"
-                          className="h-6 w-6 object-cover border-2 border-[#111111] shrink-0"
-                        />
-                      ) : (
-                        <span className="h-6 w-6 border-2 border-[#111111] bg-[#F4F0E6] shrink-0" />
-                      )}
+                      <Avatar src={c.avatarUrl} alt={c.login} className="h-6 w-6" textClassName="text-[9px]" />
                       {href ? (
                         <a
                           href={href}

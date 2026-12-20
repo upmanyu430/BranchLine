@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { RateLimitInfo, RepoOverview, WatchedRepo } from '../types/github';
-import { formatResetTime } from '../lib/format';
+import { formatNumber, formatResetTime } from '../lib/format';
 import { BuildStatusIndicator } from './BuildStatusIndicator';
 
 interface SidebarProps {
@@ -117,7 +117,7 @@ export function Sidebar({
         } ${draggingName === item.fullName ? 'opacity-50' : ''}`}
       >
         <span
-          className="cursor-grab text-[#A3A3A3] opacity-0 group-hover:opacity-100 hover:text-[#111111] shrink-0"
+          className="cursor-grab text-[#A3A3A3] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-60 hover:text-[#111111] shrink-0"
           title="Drag to reorder"
           aria-hidden="true"
         >
@@ -149,7 +149,7 @@ export function Sidebar({
           className={`p-1.5 transition-opacity shrink-0 border-2 ${
             item.pinned
               ? 'border-[#111111] bg-[#FFD43B] text-[#111111] opacity-100'
-              : 'border-transparent text-[#737373] opacity-0 group-hover:opacity-100 hover:border-[#111111] hover:text-[#111111]'
+              : 'border-transparent text-[#737373] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-70 hover:border-[#111111] hover:text-[#111111]'
           }`}
           title={item.pinned ? 'Unpin repository' : 'Pin repository'}
           aria-label={item.pinned ? `Unpin ${item.fullName}` : `Pin ${item.fullName}`}
@@ -204,7 +204,7 @@ export function Sidebar({
               <span>Overview</span>
             </span>
             <span className="font-mono text-xs font-bold tabular-nums">
-              {watchlist.length}
+              {formatNumber(watchlist.length)}
             </span>
           </button>
 
@@ -235,7 +235,7 @@ export function Sidebar({
                   : ''
               }`}
             >
-              {attentionCount}
+              {formatNumber(attentionCount)}
             </span>
           </button>
         </div>
@@ -296,7 +296,7 @@ export function Sidebar({
                   isLowQuota ? 'text-[#B45309]' : ''
                 }`}
               >
-                {rateLimit.remaining}/{rateLimit.limit}
+                {formatNumber(rateLimit.remaining)}/{formatNumber(rateLimit.limit)}
               </span>
             </div>
             <div className="mt-1.5 h-3 w-full overflow-hidden border-2 border-[#111111] bg-white">

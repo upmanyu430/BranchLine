@@ -8,7 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import type { WorktreesResponse } from '../../types/github';
-import { formatRelativeTime, safeUrl } from '../../lib/format';
+import { formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
 
 type WorktreeFilter = 'all' | 'with-pr' | 'protected' | 'branch' | 'fork-pr';
 
@@ -89,7 +89,7 @@ export function RepoWorktreesTab({
         <div className="p-4 sm:p-5 bg-[#D8FF3E] text-[#111111]">
           <p className="text-xs font-bold text-[#111111]/75">Active worktrees</p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums">
-            {data.branchesCapped ? `${data.activeWorktrees}+` : data.activeWorktrees}
+            {data.branchesCapped ? `${formatNumber(data.activeWorktrees)}+` : formatNumber(data.activeWorktrees)}
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/75">
             Branches & open PR heads
@@ -99,7 +99,7 @@ export function RepoWorktreesTab({
         <div className="p-4 sm:p-5">
           <p className="text-xs font-bold text-[#525252]">Origin branches</p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {data.branchesCapped ? `${data.totalBranches}+` : data.totalBranches}
+            {data.branchesCapped ? `${formatNumber(data.totalBranches)}+` : formatNumber(data.totalBranches)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252]">
             Default: <span className="font-mono font-bold">{data.defaultBranch}</span>
@@ -109,17 +109,17 @@ export function RepoWorktreesTab({
         <div className="p-4 sm:p-5">
           <p className="text-xs font-bold text-[#525252]">Open PR worktrees</p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {data.openPrCount}
+            {formatNumber(data.openPrCount)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
-            {data.draftPrCount} marked as draft
+            {formatNumber(data.draftPrCount)} marked as draft
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
           <p className="text-xs font-bold text-[#525252]">Protected branches</p>
           <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
-            {data.protectedCount}
+            {formatNumber(data.protectedCount)}
           </p>
           <p className="mt-1 text-xs font-medium text-[#525252]">
             Branch rules enabled
@@ -141,7 +141,7 @@ export function RepoWorktreesTab({
                   : 'text-[#111111] hover:bg-[#F4F0E6]'
               }`}
             >
-              {opt.label} <span className="opacity-70">{opt.count}</span>
+              {opt.label} <span className="opacity-70">{formatNumber(opt.count)}</span>
             </button>
           ))}
         </div>
@@ -193,7 +193,7 @@ export function RepoWorktreesTab({
                           ) : (
                             <GitBranch className="h-3.5 w-3.5 text-[#525252] stroke-[2.5] shrink-0" aria-hidden="true" />
                           )}
-                          <span className="font-mono font-bold text-[#111111] truncate">
+                          <span className="font-mono font-bold text-[#111111] truncate" title={wt.name}>
                             {wt.name}
                           </span>
                         </div>
@@ -224,6 +224,8 @@ export function RepoWorktreesTab({
                                   href={prHref}
                                   target="_blank"
                                   rel="noreferrer"
+                                  dir="auto"
+                                  title={wt.linkedPr.title}
                                   className="truncate font-bold text-[#111111] hover:underline"
                                 >
                                   {wt.linkedPr.title}
@@ -252,11 +254,11 @@ export function RepoWorktreesTab({
                         ) : wt.aheadBy !== null && wt.behindBy !== null ? (
                           <span>
                             <span className="text-[#15803D]">
-                              +{wt.aheadBy}
+                              +{formatNumber(wt.aheadBy)}
                             </span>
                             <span className="mx-1 text-[#737373]">/</span>
                             <span className="text-[#B45309]">
-                              -{wt.behindBy}
+                              -{formatNumber(wt.behindBy)}
                             </span>
                           </span>
                         ) : (

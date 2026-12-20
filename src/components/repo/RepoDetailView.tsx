@@ -23,7 +23,8 @@ import {
   fetchRepoMerges,
   fetchRepoWorktrees,
 } from '../../lib/githubApi';
-import { formatCompact, formatRelativeTime, safeUrl } from '../../lib/format';
+import { formatCompact, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
+import { Avatar } from '../Avatar';
 import { BuildStatusIndicator } from '../BuildStatusIndicator';
 import { RepoOverviewTab } from './RepoOverviewTab';
 import { RepoBuildsTab } from './RepoBuildsTab';
@@ -301,17 +302,17 @@ export function RepoDetailView({
 
   const tabs: Array<{ id: DetailTab; label: string; count?: string | number }> = [
     { id: 'overview', label: 'Overview' },
-    { id: 'builds', label: 'Builds', count: overview?.totalWorkflowRuns },
+    { id: 'builds', label: 'Builds', count: overview ? formatNumber(overview.totalWorkflowRuns) : undefined },
     {
       id: 'worktrees',
       label: 'Worktrees',
       count: overview
         ? overview.branchesCapped
-          ? `${overview.activeWorktreeCount}+`
-          : overview.activeWorktreeCount
+          ? `${formatNumber(overview.activeWorktreeCount)}+`
+          : formatNumber(overview.activeWorktreeCount)
         : undefined,
     },
-    { id: 'merges', label: 'Merges', count: overview?.prSummary.mergedRecent },
+    { id: 'merges', label: 'Merges', count: overview ? formatNumber(overview.prSummary.mergedRecent) : undefined },
     {
       id: 'commits',
       label: 'Commits',
@@ -367,16 +368,14 @@ export function RepoDetailView({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {overview.avatarUrl && (
-              <img
-                src={overview.avatarUrl}
-                alt={overview.owner}
-                referrerPolicy="no-referrer"
-                className="h-9 w-9 object-cover border-2 border-[#111111] shadow-[2px_2px_0px_0px_#111111] shrink-0"
-              />
-            )}
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#111111]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
+            <Avatar
+              src={overview.avatarUrl}
+              alt={overview.owner}
+              className="h-9 w-9 shadow-[2px_2px_0px_0px_#111111]"
+              textClassName="text-xs"
+            />
+            <h1 className="min-w-0 text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#111111] [overflow-wrap:anywhere]">
               <span className="font-medium text-[#525252]">
                 {overview.owner}/
               </span>
@@ -386,7 +385,7 @@ export function RepoDetailView({
           </div>
 
           {overview.description && (
-            <p className="max-w-3xl text-sm font-medium text-[#525252]">
+            <p dir="auto" className="max-w-3xl text-sm font-medium text-[#525252] [overflow-wrap:anywhere]">
               {overview.description}
             </p>
           )}

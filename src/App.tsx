@@ -15,6 +15,17 @@ import { SettingsModal } from './components/SettingsModal';
 import { CommandPalette } from './components/CommandPalette';
 import { RepoDetailView, type DetailTab } from './components/repo/RepoDetailView';
 import { formatResetTime } from './lib/format';
+import { buildBreakUiDataset, type BreakUiMode } from './dev/breakUiFixtures';
+import { BreakUiToggle } from './dev/BreakUiToggle';
+
+function parseBreakUiMode(): BreakUiMode | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+  const param = new URLSearchParams(window.location.search).get('data');
+  if (param === 'demo' || param === 'worst' || param === 'empty' || param === 'one' || param === 'huge') {
+    return param;
+  }
+  return null;
+}
 
 type ToastState = { id: number; message: string; tone: 'success' | 'error' } | null;
 type ActiveView = 'overview' | 'attention' | 'repo';
@@ -93,6 +104,37 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
+  const [breakUiMode, setBreakUiMode] = useState<BreakUiMode | null>(parseBreakUiMode);
+
+  const breakUiData = useMemo(
+    () => (import.meta.env.DEV && breakUiMode ? buildBreakUiDataset(breakUiMode) : null),
+    [breakUiMode],
+  );
+
+  const effectiveWatchlist = breakUiData ? breakUiData.watchlist : watchlist;
+  const effectiveOverviews = breakUiData ? breakUiData.overviews : overviews;
+  const effectiveErrorMap = breakUiData ? breakUiData.errorMap : errorMap;
+  const effectiveRateLimit = breakUiData ? breakUiData.rateLimit : rateLimit;
+  const effectiveGroups = useMemo(
+    () =>
+      breakUiData
+        ? Array.from(
+            new Set(
+              breakUiData.watchlist
+                .map((r) => r.group)
+                .filter((g): g is string => Boolean(g)),
+            ),
+          ).sort((a, b) => a.localeCompare(b))
+        : groups,
+    [breakUiData, groups],
+  );
+
+  const handleBreakUiChange = useCallback((next: BreakUiMode) => {
+    setBreakUiMode(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('data', next);
+    window.history.replaceState(null, '', url.toString());
+  }, []);
 
   const fetchedKeysRef = useRef<Set<string>>(new Set());
   const prevBuildStatesRef = useRef<Record<string, BuildState>>({});
@@ -321,26 +363,26 @@ export default function App() {
 
   const attentionCount = useMemo(() => {
     let count = 0;
-    for (const item of watchlist) {
+    for (const item of effectiveWatchlist) {
       const key = item.fullName.toLowerCase();
-      const ov = overviews[key];
+      const ov = effectiveOverviews[key];
       if (ov?.buildState === 'failed') count += 1;
-      else if (errorMap[key] && !ov) count += 1;
+      else if (effectiveErrorMap[key] && !ov) count += 1;
     }
     return count;
-  }, [watchlist, overviews, errorMap]);
+  }, [effectiveWatchlist, effectiveOverviews, effectiveErrorMap]);
 
   const quotaExhausted =
-    rateLimit !== null &&
-    rateLimit.remaining === 0 &&
-    rateLimit.resetAt !== null &&
-    rateLimit.resetAt > Date.now();
+    effectiveRateLimit !== null &&
+    effectiveRateLimit.remaining === 0 &&
+    effectiveRateLimit.resetAt !== null &&
+    effectiveRateLimit.resetAt > Date.now();
 
   return (
     <div className="min-h-screen flex bg-[#F4F0E6] text-[#111111]">
       <Sidebar
-        watchlist={watchlist}
-        overviews={overviews}
+        watchlist={effectiveWatchlist}
+        overviews={effectiveOverviews}
         activeView={activeView}
         selectedRepo={selectedKey}
         attentionCount={attentionCount}
@@ -351,7 +393,7 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         onTogglePin={togglePin}
         onReorderRepos={reorderRepos}
-        rateLimit={rateLimit}
+        rateLimit={effectiveRateLimit}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -378,8 +420,8 @@ export default function App() {
               <div className="space-y-0.5">
                 <p className="font-extrabold">GitHub API rate limit reached</p>
                 <p className="font-medium">
-                  Using GitHub&apos;s API ({rateLimit?.limit ?? 60} requests/hour). Showing cached
-                  repository snapshots until the quota resets {formatResetTime(rateLimit?.resetAt)}.
+                  Using GitHub&apos;s API ({effectiveRateLimit?.limit ?? 60} requests/hour). Showing cached
+                  repository snapshots until the quota resets {formatResetTime(effectiveRateLimit?.resetAt)}.
                 </p>
               </div>
             </div>
@@ -390,9 +432,9 @@ export default function App() {
               <RepoDetailView
                 owner={selectedRepo.owner}
                 repo={selectedRepo.repo}
-                overview={overviews[selectedKey]}
+                overview={effectiveOverviews[selectedKey]}
                 overviewLoading={Boolean(loadingMap[selectedKey])}
-                overviewError={errorMap[selectedKey]}
+                overviewError={effectiveErrorMap[selectedKey]}
                 refreshSignal={detailRefreshSignal}
                 requestedTab={requestedTab}
                 pinnedBranches={selectedWatchItem?.pinnedBranches || []}
@@ -411,21 +453,22 @@ export default function App() {
           ) : activeView === 'attention' ? (
             <div key="attention" className="bl-view-enter">
               <AttentionView
-                watchlist={watchlist}
-                overviews={overviews}
-                errorMap={errorMap}
+                watchlist={effectiveWatchlist}
+                overviews={effectiveOverviews}
+                errorMap={effectiveErrorMap}
                 onOpenRepoTab={handleOpenRepoTab}
+                onRetryRepo={(o, r) => void loadOneOverview(o, r, true)}
                 onBackToOverview={handleSelectOverview}
               />
             </div>
           ) : (
             <div key="overview" className="bl-view-enter">
               <OverviewView
-                watchlist={watchlist}
-                groups={groups}
-                overviews={overviews}
+                watchlist={effectiveWatchlist}
+                groups={effectiveGroups}
+                overviews={effectiveOverviews}
                 loadingMap={loadingMap}
-                errorMap={errorMap}
+                errorMap={effectiveErrorMap}
                 onSelectRepo={handleSelectRepo}
                 onRemoveRepo={handleRemoveRepo}
                 onSetRepoGroup={setRepoGroup}
@@ -522,6 +565,9 @@ export default function App() {
             <X className="h-3.5 w-3.5 stroke-[2.5]" />
           </button>
         </div>
+      )}
+      {import.meta.env.DEV && breakUiMode && (
+        <BreakUiToggle mode={breakUiMode} onChange={handleBreakUiChange} />
       )}
     </div>
   );
