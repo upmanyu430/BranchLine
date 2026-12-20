@@ -135,7 +135,6 @@ export function AddRepoModal({
         aria-hidden="true"
       />
       <div className="nb-surface bl-modal-panel relative z-10 w-full max-w-lg">
-        {/* Header */}
         <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#D8FF3E] px-5 py-4 text-[#111111]">
           <div>
             <h2 id="add-repo-title" className="text-lg font-extrabold tracking-tight">
@@ -154,7 +153,6 @@ export function AddRepoModal({
           </button>
         </div>
 
-        {/* Mode segmented switch */}
         <div className="px-5 pt-4">
           <div className="inline-flex border-2 border-[#111111] bg-[#F4F0E6]">
             <button
@@ -182,7 +180,6 @@ export function AddRepoModal({
           </div>
         </div>
 
-        {/* Body */}
         <div className="p-5">
           {mode === 'single' ? (
             <form onSubmit={handleSingleSubmit} className="space-y-4">

@@ -59,7 +59,7 @@ export function RepoMergesTab({
       setPrDetailsMap((prev) => ({ ...prev, [prNumber]: details }));
       onRateLimitUpdate(details.rateLimit);
     } catch {
-      // keep row expandable silently
+      // Leave the row expanded so the fallback message can render.
     } finally {
       setPrDetailsLoading((cur) => (cur === prNumber ? null : cur));
     }
@@ -112,7 +112,6 @@ export function RepoMergesTab({
 
   return (
     <div className="space-y-6">
-      {/* Summary KPI strip */}
       <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <div className="p-4 sm:p-5 bg-[#D8FF3E] text-[#111111]">
           <p className="text-xs font-bold text-[#111111]/75">
@@ -159,7 +158,6 @@ export function RepoMergesTab({
         </div>
       </section>
 
-      {/* Weekly merge velocity chart */}
       <div className="nb-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -231,7 +229,6 @@ export function RepoMergesTab({
         </div>
       </div>
 
-      {/* Filters & PR ledger */}
       <div className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">

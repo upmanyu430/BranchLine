@@ -58,7 +58,7 @@ export function useSettings() {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
       }
     } catch {
-      // ignore storage errors
+      // Storage may be blocked in strict privacy modes.
     }
   }, [settings, sessionToken]);
 
@@ -76,7 +76,7 @@ export function useSettings() {
       try {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
       } catch {
-        // ignore storage errors
+        // Storage may be blocked in strict privacy modes.
       }
     }
   }, []);
@@ -93,10 +93,9 @@ export function useSettings() {
     try {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
     } catch {
-      // ignore storage errors
+      // Storage may be blocked in strict privacy modes.
     }
   }, []);
-
   return {
     settings,
     sessionToken,

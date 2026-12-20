@@ -210,7 +210,6 @@ export function OverviewView({
 
   return (
     <div className="space-y-7">
-      {/* Heading */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111]">
           Repository progress
@@ -220,7 +219,6 @@ export function OverviewView({
         </p>
       </div>
 
-      {/* Aggregate KPI strip (sharp neo-brutalist block grid) */}
       <section
         aria-label="Aggregate repository metrics"
         className="nb-surface bl-stagger grid grid-cols-2 lg:grid-cols-5 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]"
@@ -295,7 +293,6 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Toolbar: Segmented filter + Search + Export */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
@@ -409,7 +406,6 @@ export function OverviewView({
         </div>
       </div>
 
-      {/* High-density repository table */}
       <div className="nb-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">

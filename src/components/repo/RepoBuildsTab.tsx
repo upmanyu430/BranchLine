@@ -49,7 +49,7 @@ export function RepoBuildsTab({
       setJobsMap((prev) => ({ ...prev, [runId]: res.jobs }));
       onRateLimitUpdate(res.rateLimit);
     } catch {
-      // keep row expandable silently
+      // Leave the row expanded so the fallback message can render.
     } finally {
       setJobsLoadingRunId((cur) => (cur === runId ? null : cur));
     }
@@ -95,7 +95,6 @@ export function RepoBuildsTab({
 
   return (
     <div className="space-y-6">
-      {/* Build summary strip */}
       <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <div className="p-4 sm:p-5 bg-[#D8FF3E] text-[#111111]">
           <p className="text-xs font-bold text-[#111111]/75">Pass rate</p>
@@ -138,7 +137,6 @@ export function RepoBuildsTab({
         </div>
       </section>
 
-      {/* External commit checks fallback if present */}
       {data.commitStatus.statuses.length > 0 && (
         <div className="nb-surface p-5">
           <h2 className="text-base font-extrabold tracking-tight text-[#111111] mb-3">
@@ -191,7 +189,6 @@ export function RepoBuildsTab({
         </div>
       )}
 
-      {/* Filter bar + Workflow Runs Table */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -417,7 +414,6 @@ export function RepoBuildsTab({
         </div>
       </div>
 
-      {/* Deployments & Releases split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="nb-surface p-5">
           <h2 className="text-base font-extrabold tracking-tight text-[#111111] mb-3 flex items-center gap-2">

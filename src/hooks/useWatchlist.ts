@@ -69,7 +69,7 @@ function loadWatchlist(): WatchedRepo[] {
         .filter((item): item is WatchedRepo => item !== null);
     }
   } catch {
-    // ignore malformed storage
+    // Fall back to default sample repos if saved data is unreadable.
   }
   return DEFAULT_WATCHLIST;
 }
@@ -81,7 +81,7 @@ export function useWatchlist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
     } catch {
-      // ignore quota errors
+      // Skip saving if browser storage is full or disabled.
     }
   }, [watchlist]);
 

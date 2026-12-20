@@ -30,7 +30,7 @@ function loadCachedOverviews(): Record<string, RepoOverview> {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') return parsed as Record<string, RepoOverview>;
   } catch {
-    // ignore malformed cache
+    // localStorage can be corrupted or blocked in private browsing.
   }
   return {};
 }
@@ -102,7 +102,7 @@ export default function App() {
     try {
       localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(overviews));
     } catch {
-      // ignore quota errors
+      // Skip saving if browser storage is full or disabled.
     }
   }, [overviews]);
 
@@ -123,7 +123,7 @@ export default function App() {
     });
   }, []);
 
-  // Sync URL hash for refresh persistence
+  // Keep the selected view in the URL hash (#/...) so refreshing the page keeps your place.
   useEffect(() => {
     const desired =
       activeView === 'repo' && selectedRepo
@@ -136,7 +136,6 @@ export default function App() {
     }
   }, [activeView, selectedRepo]);
 
-  // Initial & token-change API quota check
   useEffect(() => {
     getApiStatus()
       .then((res) => updateRateLimit(res.rateLimit))
@@ -173,7 +172,7 @@ export default function App() {
     [updateRateLimit, settings.notificationsEnabled],
   );
 
-  // Fetch overview for newly tracked repos (skip if a fresh cached snapshot exists)
+  // Fetch newly added repos once; reuse localStorage snapshots while they are still fresh.
   useEffect(() => {
     const now = Date.now();
     for (const item of watchlist) {
@@ -191,7 +190,7 @@ export default function App() {
     }
   }, [watchlist, overviews, loadOneOverview]);
 
-  // Ensure selected repo from hash is fetched if missing or stale
+  // If a user lands directly on #/repo/owner/repo, make sure that repo is loaded.
   useEffect(() => {
     if (!selectedRepo) return;
     const key = `${selectedRepo.owner}/${selectedRepo.repo}`.toLowerCase();
@@ -267,7 +266,7 @@ export default function App() {
     [refreshing, activeView, selectedRepo, watchlist, loadOneOverview, notify],
   );
 
-  // Auto-refresh interval timer
+  // Only auto-refresh when the browser tab is visible to avoid wasting API quota.
   useEffect(() => {
     if (!settings.autoRefreshSec) return;
     const id = window.setInterval(() => {
@@ -278,7 +277,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [settings.autoRefreshSec, handleRefresh]);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K command palette, 1-5 detail tabs
+  // Ignore single-key tab shortcuts while the user is typing inside an input or modal.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

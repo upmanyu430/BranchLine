@@ -23,7 +23,6 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b-2 border-[#111111] bg-[#FFFDF8] px-4 sm:px-6">
-      {/* Left: Mobile drawer button + contextual breadcrumb */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={onOpenMobileMenu}
@@ -63,7 +62,6 @@ export function TopBar({
         </nav>
       </div>
 
-      {/* Right: Concise primary actions */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           type="button"

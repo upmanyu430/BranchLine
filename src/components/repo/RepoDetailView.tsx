@@ -112,14 +112,14 @@ export function RepoDetailView({
     setCommitPage(1);
   }, [owner, repo]);
 
-  // Honor external tab jump requests (Command Palette / Needs Attention / 1-5 shortcuts)
+  // Switch tabs when triggered from outside (Command Palette, Needs Attention, or keys 1-5).
   useEffect(() => {
     if (requestedTab) {
       setTab(requestedTab.tab);
     }
   }, [requestedTab]);
 
-  // Pre-load branch names so Commits dropdown is populated without visiting Worktrees first
+  // Fetch branch names early so the Commits dropdown is ready before opening Worktrees.
   useEffect(() => {
     if (!overview) return;
     let cancelled = false;
@@ -355,7 +355,6 @@ export function RepoDetailView({
 
   return (
     <div className="space-y-6">
-      {/* Repository header block */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-2.5">
           <div>
@@ -447,7 +446,6 @@ export function RepoDetailView({
         </div>
       </div>
 
-      {/* Neo-brutalist tab bar with mobile scroll cue */}
       <div className="relative">
         <div className="overflow-x-auto pb-1 pr-6 sm:pr-0">
           <nav
@@ -485,7 +483,6 @@ export function RepoDetailView({
         />
       </div>
 
-      {/* Tab panel */}
       <div key={tab} className="bl-panel-enter">
         {tab === 'overview' && (
           <RepoOverviewTab

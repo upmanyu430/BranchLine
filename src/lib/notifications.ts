@@ -43,6 +43,6 @@ export function sendBuildTransitionNotification(
   try {
     new Notification(title, { body, tag: `branchline-build:${fullName.toLowerCase()}` });
   } catch {
-    // ignore browser notification failures
+    // Some browsers block Notification calls outside a user click.
   }
 }

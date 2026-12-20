@@ -162,7 +162,6 @@ export function Sidebar({
 
   const content = (
     <div className="flex h-full flex-col bg-[#FFFDF8] border-r-2 border-[#111111]">
-      {/* Brand header */}
       <div className="flex h-16 items-center justify-between px-4 border-b-2 border-[#111111] shrink-0">
         <button
           onClick={() => {
@@ -187,7 +186,6 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Primary navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6" aria-label="Workspace navigation">
         <div className="space-y-1.5">
           <button
@@ -274,7 +272,6 @@ export function Sidebar({
         </div>
       </nav>
 
-      {/* Footer controls: Settings + API quota summary */}
       <div className="border-t-2 border-[#111111] p-3.5 space-y-3 shrink-0 bg-[#F4F0E6]">
         <button
           onClick={() => {

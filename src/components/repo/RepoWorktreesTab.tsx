@@ -85,7 +85,6 @@ export function RepoWorktreesTab({
 
   return (
     <div className="space-y-6">
-      {/* Worktree Summary */}
       <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <div className="p-4 sm:p-5 bg-[#D8FF3E] text-[#111111]">
           <p className="text-xs font-bold text-[#111111]/75">Active worktrees</p>
@@ -128,7 +127,6 @@ export function RepoWorktreesTab({
         </div>
       </section>
 
-      {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
           {filterButtons.map((opt, idx) => (
@@ -163,7 +161,6 @@ export function RepoWorktreesTab({
         </div>
       </div>
 
-      {/* Worktree table */}
       <div className="nb-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">

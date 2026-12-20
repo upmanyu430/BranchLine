@@ -102,6 +102,8 @@ function isSafeHttpsUrl(raw: unknown): string | null {
   }
 }
 
+// GitHub has separate rate-limit buckets (e.g., search vs core).
+// Only track the core bucket so search calls do not shrink the main meter.
 function updateRateLimit(headers: Headers) {
   const resource = headers.get('x-ratelimit-resource');
   if (resource && resource !== 'core') return;
@@ -114,6 +116,8 @@ function updateRateLimit(headers: Headers) {
   rateLimit.updatedAt = Date.now();
 }
 
+// GitHub returns pagination info in the HTTP Link header (rel="last").
+// Asking for per_page=1 lets us read total commits without downloading every commit.
 function parseLinkLastPage(linkHeader: string | null): number | null {
   if (!linkHeader) return null;
   const parts = linkHeader.split(',');
@@ -129,6 +133,7 @@ function parseLinkLastPage(linkHeader: string | null): number | null {
   return null;
 }
 
+// Store the optional per-request X-GitHub-Token safely without mixing up users.
 const tokenContext = new AsyncLocalStorage<string | null>();
 
 function getEffectiveToken(): string {
@@ -137,6 +142,7 @@ function getEffectiveToken(): string {
   return GITHUB_TOKEN;
 }
 
+// Hash the token so cached responses stay separated per user without storing the raw key.
 function getTokenCacheScope(token: string): string {
   if (!token) return 'anon';
   return crypto.createHash('sha256').update(token).digest('hex').slice(0, 10);
@@ -154,6 +160,7 @@ function buildHeaders(token: string): Record<string, string> {
   return headers;
 }
 
+// Use Node's built-in https module over IPv4 because undici fetch can hang on some Windows setups.
 function githubHttpsGet(
   url: string,
   headers: Record<string, string>,
@@ -213,7 +220,7 @@ async function ghFetch<T>(
   const now = Date.now();
   const cached = cache.get(cacheKey);
 
-  // If rate limit exhausted and reset time is in the future, serve cached entry if available
+  // Serve stale cached data if our hourly GitHub quota is temporarily used up.
   const quotaExhausted =
     rateLimit.remaining === 0 && rateLimit.resetAt !== null && rateLimit.resetAt > now;
 
@@ -247,6 +254,7 @@ async function ghFetch<T>(
     };
   }
 
+  // Share a single network call if two components request the same URL at the same time.
   const existing = inFlight.get(cacheKey);
   if (existing && !bypassCache) {
     return (await existing) as GhFetchResult<T>;
@@ -465,10 +473,9 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 
-// Guarded API router
 const api = express.Router();
 
-// Bind optional per-request X-GitHub-Token header into AsyncLocalStorage (never logged or persisted)
+// Read an optional user-supplied token for this request only; never log or save it on disk.
 api.use((req, _res, next) => {
   const raw = req.get('x-github-token');
   const trimmed = typeof raw === 'string' ? raw.trim() : '';
@@ -565,7 +572,6 @@ api.get('/users/:username/repos', async (req, res) => {
   res.json({ repos, rateLimit: { ...rateLimit } });
 });
 
-// Multi-repo overview snapshot (compact & cached to respect public quota)
 api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -640,12 +646,11 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
           }),
     ]);
 
-  // Exact total commits from Link header
   const totalCommits =
     parseLinkLastPage(commitsCountRes.headers.get('link')) ??
     (Array.isArray(commitsCountRes.data) ? commitsCountRes.data.length : 0);
 
-  // Latest CI run & optional commit status fallback when repo uses external CI
+  // Fall back to commit status checks when a repo uses external CI instead of GitHub Actions.
   const rawRuns = Array.isArray(runsRes.data?.workflow_runs)
     ? runsRes.data!.workflow_runs!
     : [];
@@ -701,7 +706,6 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
     }
   }
 
-  // Recent 10-run pass rate
   const completedRuns = mappedRuns.filter(
     (r) => r.buildState === 'passing' || r.buildState === 'failed' || r.buildState === 'cancelled',
   );
@@ -709,13 +713,12 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
   const recentPassRate =
     completedRuns.length > 0 ? Math.round((passingCount / completedRuns.length) * 100) : null;
 
-  // Branches count (when paginated, report guaranteed lower bound (lastPage - 1) * 100 with branchesCapped=true)
+  // For paginated branches, (lastPage - 1) * 100 is a safe minimum shown with a "+" sign.
   const branchesList = Array.isArray(branchesRes.data) ? branchesRes.data : [];
   const branchLastPage = parseLinkLastPage(branchesRes.headers.get('link'));
   const branchCount = branchLastPage ? Math.max(branchesList.length, (branchLastPage - 1) * 100) : branchesList.length;
   const branchesCapped = Boolean(branchLastPage);
 
-  // Pull Requests summary (up to latest 100 updated PRs)
   const pullsList = Array.isArray(pullsRes.data) ? pullsRes.data : [];
   let openPrs = 0;
   let mergedRecent = 0;
@@ -726,7 +729,7 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
     else closedRecent += 1;
   }
 
-  // Unique active worktrees = non-default branches + open PR head branches (deduped)
+  // Combine branches and open PR head branches using a Set so duplicates are counted once.
   const openPrBranches = new Set<string>();
   for (const pr of pullsList) {
     if (pr.state === 'open') {
@@ -741,7 +744,7 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
   for (const prRef of openPrBranches) branchNames.add(prRef);
   const activeWorktreeCount = Math.max(branchNames.size, branchCount);
 
-  // 12-week commit sparkline (graceful if GitHub stats returns 202 computing)
+  // GitHub returns HTTP 202 while computing stats for the first time, so handle empty data safely.
   const activity = Array.isArray(activityRes.data) ? activityRes.data : [];
   const commitSparkline = activity.slice(-12).map((w) => ({
     week: w.week * 1000,
@@ -749,7 +752,6 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
   }));
   const commitsLast12Weeks = commitSparkline.reduce((acc, w) => acc + w.commits, 0);
 
-  // Latest commit snippet from count call
   const latestCommitItem = Array.isArray(commitsCountRes.data)
     ? commitsCountRes.data[0]
     : null;
@@ -826,7 +828,7 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
   });
 });
 
-// Drill-down: Branches list (lightweight for pre-populating Commits dropdown)
+// Lightweight branch list so the Commits dropdown works before visiting Worktrees.
 api.get('/repos/:owner/:repo/branches', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -859,7 +861,6 @@ api.get('/repos/:owner/:repo/branches', validateRepoParams, async (req, res) => 
   });
 });
 
-// Drill-down: Workflow run jobs & steps
 api.get('/repos/:owner/:repo/builds/:runId/jobs', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -920,7 +921,6 @@ api.get('/repos/:owner/:repo/builds/:runId/jobs', validateRepoParams, async (req
   });
 });
 
-// Drill-down: PR review state & diff stats
 api.get('/repos/:owner/:repo/pulls/:number/details', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -986,7 +986,6 @@ api.get('/repos/:owner/:repo/pulls/:number/details', validateRepoParams, async (
   });
 });
 
-// Drill-down: Builds, Deployments & Releases
 api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -1041,7 +1040,6 @@ api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
   const medianDurationSec =
     durations.length > 0 ? durations[Math.floor(durations.length / 2)] : null;
 
-  // Group workflow breakdown
   const wfMap = new Map<string, { name: string; total: number; passing: number; failed: number }>();
   for (const r of runs) {
     const cur = wfMap.get(r.name) || { name: r.name, total: 0, passing: 0, failed: 0 };
@@ -1108,7 +1106,6 @@ api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
   });
 });
 
-// Drill-down: Active Worktrees (Branches + Open PRs + Ahead/Behind Compare)
 api.get('/repos/:owner/:repo/worktrees', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -1208,7 +1205,7 @@ api.get('/repos/:owner/:repo/worktrees', validateRepoParams, async (req, res) =>
     });
   }
 
-  // Also include open fork PRs whose head ref is not an origin branch
+  // Include open PRs opened from forks whose branch name is not in the origin repo.
   for (const pr of openPulls) {
     const head = (pr.head as Record<string, unknown> | undefined) || {};
     const headLabel = typeof head.label === 'string' ? head.label : String(head.ref || '');
@@ -1240,7 +1237,7 @@ api.get('/repos/:owner/:repo/worktrees', validateRepoParams, async (req, res) =>
     });
   }
 
-  // Sort: default branch first, then branches with PRs, then local branches, then fork PRs
+  // Show default branch first, then branches with PRs, plain branches, and fork PRs last.
   const order: Record<WorktreeRow['kind'], number> = {
     default: 0,
     'branch-with-pr': 1,
@@ -1249,7 +1246,7 @@ api.get('/repos/:owner/:repo/worktrees', validateRepoParams, async (req, res) =>
   };
   rows.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name));
 
-  // Fetch ahead/behind comparison for up to 6 non-default origin branches if quota allows
+  // Limit ahead/behind compare calls to 6 branches to protect API quota.
   if (rateLimit.remaining > 10 && isValidBranch(defaultBranch)) {
     const compareTargets = rows
       .filter((r) => !r.isDefault && r.kind !== 'fork-pr' && isValidBranch(r.name))
@@ -1288,7 +1285,6 @@ api.get('/repos/:owner/:repo/worktrees', validateRepoParams, async (req, res) =>
   });
 });
 
-// Drill-down: Merges & Pull Requests
 api.get('/repos/:owner/:repo/merges', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -1362,7 +1358,6 @@ api.get('/repos/:owner/:repo/merges', validateRepoParams, async (req, res) => {
   const medianTimeToMergeHours =
     mergeTimes.length > 0 ? mergeTimes[Math.floor(mergeTimes.length / 2)] : null;
 
-  // Build weekly merge velocity buckets (last 10 weeks)
   const now = Date.now();
   const weekMs = 7 * 24 * 3_600_000;
   const buckets = new Array(10).fill(0).map((_, i) => {
@@ -1389,7 +1384,7 @@ api.get('/repos/:owner/:repo/merges', validateRepoParams, async (req, res) => {
     }
   }
 
-  // Try exact total merged count via search API if rate-limit headroom is healthy
+  // Use GitHub Search only when quota is healthy to get an all-time merged PR count.
   let totalMergedExact: number | null = null;
   if (rateLimit.remaining > 15) {
     const q = encodeURIComponent(`repo:${String(req.params.owner)}/${String(req.params.repo)} type:pr is:merged`);
@@ -1426,7 +1421,6 @@ api.get('/repos/:owner/:repo/merges', validateRepoParams, async (req, res) => {
   });
 });
 
-// Drill-down: Commits (filterable by branch & paginated)
 api.get('/repos/:owner/:repo/commits', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -1496,7 +1490,6 @@ api.get('/repos/:owner/:repo/commits', validateRepoParams, async (req, res) => {
   });
 });
 
-// Drill-down: Contributors, Languages & 52-week Commit Activity
 api.get('/repos/:owner/:repo/insights', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
   const repo = encodeURIComponent(String(req.params.repo));
@@ -1577,7 +1570,7 @@ api.get('/repos/:owner/:repo/insights', validateRepoParams, async (req, res) => 
 
 app.use('/api/github', api);
 
-// Serve Vite in dev or static build in production
+// In development Vite serves the frontend; in production Express serves the built dist/ folder.
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 

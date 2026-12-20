@@ -105,7 +105,6 @@ export function RepoCommitsTab({
 
   return (
     <div className="space-y-5">
-      {/* Controls bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div ref={branchMenuRef} className="relative">
@@ -358,7 +357,6 @@ export function RepoCommitsTab({
             )}
           </ul>
 
-          {/* Pagination */}
           {data && (page > 1 || data.hasNextPage) && (
             <div className="flex items-center justify-between border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
               <span className="font-mono font-bold text-[#111111] tabular-nums">

@@ -48,7 +48,6 @@ export function AttentionView({
         </button>
       </div>
 
-      {/* Summary KPI strip */}
       <section className="nb-surface bl-stagger grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <div className="p-4 sm:p-5 bg-[#FFE4E6]">
           <p className="text-xs font-bold text-[#9F1239]">Failing builds</p>

@@ -140,7 +140,6 @@ export function SettingsModal({
         </div>
 
         <div className="divide-y-2 divide-[#111111]/15">
-          {/* GitHub Token */}
           <form onSubmit={handleSaveToken} className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <label
@@ -215,7 +214,6 @@ export function SettingsModal({
             </p>
           </form>
 
-          {/* Auto-refresh */}
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#111111]">
               <RefreshCw className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
@@ -248,7 +246,6 @@ export function SettingsModal({
             </div>
           </div>
 
-          {/* Desktop Notifications */}
           <div className="p-5 flex items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[#111111]">
@@ -273,7 +270,6 @@ export function SettingsModal({
             </button>
           </div>
 
-          {/* Watchlist JSON Backup */}
           <div className="p-5 space-y-3">
             <p className="text-xs font-extrabold text-[#111111]">Watchlist backup</p>
             <div className="flex flex-wrap items-center gap-2.5">

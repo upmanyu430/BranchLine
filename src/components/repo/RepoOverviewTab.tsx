@@ -36,7 +36,6 @@ export function RepoOverviewTab({
 
   return (
     <div className="space-y-6">
-      {/* KPI row */}
       <section className="nb-surface bl-stagger grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <button
           type="button"
@@ -109,7 +108,6 @@ export function RepoOverviewTab({
         </button>
       </section>
 
-      {/* Commit activity chart + Latest Build & Release column */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 nb-surface p-5">
           <div className="flex items-center justify-between gap-4 mb-4">
@@ -192,7 +190,6 @@ export function RepoOverviewTab({
           )}
         </div>
 
-        {/* Right summary stack */}
         <div className="space-y-6">
           <div className="nb-surface p-5">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -309,7 +306,6 @@ export function RepoOverviewTab({
         </div>
       </div>
 
-      {/* Daily Commit Activity Heatmap */}
       {insights?.heatmap && insights.heatmap.length > 0 && (
         <div className="nb-surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -356,7 +352,6 @@ export function RepoOverviewTab({
         </div>
       )}
 
-      {/* Bottom row: Language breakdown + Contributors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="nb-surface p-5">
           <h2 className="text-base font-extrabold tracking-tight text-[#111111] mb-3">
