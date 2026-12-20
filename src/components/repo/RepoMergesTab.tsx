@@ -383,7 +383,7 @@ export function RepoMergesTab({
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-[#FAF7EE]">
+                        <tr className="bg-[#FAF7EE] bl-row-reveal">
                           <td colSpan={6} className="px-4 py-3">
                             {prDetailsLoading === pr.number ? (
                               <span className="inline-flex items-center gap-2 text-xs font-bold text-[#525252]">

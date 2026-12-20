@@ -37,7 +37,7 @@ export function RepoOverviewTab({
   return (
     <div className="space-y-6">
       {/* KPI row */}
-      <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
+      <section className="nb-surface bl-stagger grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <button
           type="button"
           onClick={() => onNavigateTab('builds')}
@@ -346,7 +346,7 @@ export function RepoOverviewTab({
                   <div
                     key={day.date}
                     title={`${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}`}
-                    className="h-3 w-3 border border-[#111111]/40"
+                    className="bl-heatmap-cell relative h-3 w-3 border border-[#111111]/40"
                     style={{ backgroundColor: bg }}
                   />
                 );

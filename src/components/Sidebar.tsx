@@ -302,13 +302,13 @@ export function Sidebar({
                 {rateLimit.remaining}/{rateLimit.limit}
               </span>
             </div>
-            <div className="mt-1.5 h-3 w-full border-2 border-[#111111] bg-white">
+            <div className="mt-1.5 h-3 w-full overflow-hidden border-2 border-[#111111] bg-white">
               <div
-                className={`h-full transition-all duration-300 ${
+                className={`h-full w-full origin-left transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   isLowQuota ? 'bg-[#FFD43B]' : 'bg-[#2563EB]'
                 }`}
                 style={{
-                  width: `${Math.min(100, Math.max(0, (rateLimit.remaining / Math.max(1, rateLimit.limit)) * 100))}%`,
+                  transform: `scaleX(${Math.min(1, Math.max(0, rateLimit.remaining / Math.max(1, rateLimit.limit)))})`,
                 }}
               />
             </div>
@@ -332,11 +332,11 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60"
+            className="bl-modal-backdrop fixed inset-0 bg-black/60"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full">{content}</aside>
+          <aside className="bl-drawer-panel relative z-10 w-72 max-w-[85vw] h-full">{content}</aside>
         </div>
       )}
     </>

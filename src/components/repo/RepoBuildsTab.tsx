@@ -342,7 +342,7 @@ export function RepoBuildsTab({
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-[#FAF7EE]">
+                        <tr className="bg-[#FAF7EE] bl-row-reveal">
                           <td colSpan={7} className="px-4 py-3">
                             {jobsLoadingRunId === run.id ? (
                               <span className="inline-flex items-center gap-2 text-xs font-bold text-[#525252]">
@@ -511,7 +511,7 @@ export function RepoBuildsTab({
                       </div>
                     </div>
                     {isExpanded && hasNotes && (
-                      <pre className="whitespace-pre-wrap break-words border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111] max-h-64 overflow-y-auto">
+                      <pre className="bl-row-reveal whitespace-pre-wrap break-words border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111] max-h-64 overflow-y-auto">
                         {rel.body}
                       </pre>
                     )}

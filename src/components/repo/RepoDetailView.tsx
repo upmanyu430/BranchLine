@@ -486,7 +486,7 @@ export function RepoDetailView({
       </div>
 
       {/* Tab panel */}
-      <div>
+      <div key={tab} className="bl-panel-enter">
         {tab === 'overview' && (
           <RepoOverviewTab
             overview={overview}

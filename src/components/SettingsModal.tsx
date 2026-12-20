@@ -118,8 +118,8 @@ export function SettingsModal({
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="fixed inset-0 bg-black/55" onClick={onClose} aria-hidden="true" />
-      <div className="nb-surface relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white">
+      <div className="bl-modal-backdrop fixed inset-0 bg-black/55" onClick={onClose} aria-hidden="true" />
+      <div className="nb-surface bl-modal-panel relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white">
         <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#D8FF3E] px-5 py-4">
           <div>
             <h2 id="settings-modal-title" className="text-lg font-extrabold tracking-tight text-[#111111]">

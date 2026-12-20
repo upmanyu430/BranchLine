@@ -387,53 +387,59 @@ export default function App() {
           )}
 
           {activeView === 'repo' && selectedRepo && selectedKey ? (
-            <RepoDetailView
-              owner={selectedRepo.owner}
-              repo={selectedRepo.repo}
-              overview={overviews[selectedKey]}
-              overviewLoading={Boolean(loadingMap[selectedKey])}
-              overviewError={errorMap[selectedKey]}
-              refreshSignal={detailRefreshSignal}
-              requestedTab={requestedTab}
-              pinnedBranches={selectedWatchItem?.pinnedBranches || []}
-              onTogglePinnedBranch={(br) =>
-                togglePinnedBranch(`${selectedRepo.owner}/${selectedRepo.repo}`, br)
-              }
-              onBack={handleSelectOverview}
-              onRemoveRepo={handleRemoveRepo}
-              onRateLimitUpdate={updateRateLimit}
-              onNotify={notify}
-              onRetryOverview={() =>
-                void loadOneOverview(selectedRepo.owner, selectedRepo.repo, true)
-              }
-            />
+            <div key={`repo:${selectedKey}`} className="bl-view-enter">
+              <RepoDetailView
+                owner={selectedRepo.owner}
+                repo={selectedRepo.repo}
+                overview={overviews[selectedKey]}
+                overviewLoading={Boolean(loadingMap[selectedKey])}
+                overviewError={errorMap[selectedKey]}
+                refreshSignal={detailRefreshSignal}
+                requestedTab={requestedTab}
+                pinnedBranches={selectedWatchItem?.pinnedBranches || []}
+                onTogglePinnedBranch={(br) =>
+                  togglePinnedBranch(`${selectedRepo.owner}/${selectedRepo.repo}`, br)
+                }
+                onBack={handleSelectOverview}
+                onRemoveRepo={handleRemoveRepo}
+                onRateLimitUpdate={updateRateLimit}
+                onNotify={notify}
+                onRetryOverview={() =>
+                  void loadOneOverview(selectedRepo.owner, selectedRepo.repo, true)
+                }
+              />
+            </div>
           ) : activeView === 'attention' ? (
-            <AttentionView
-              watchlist={watchlist}
-              overviews={overviews}
-              errorMap={errorMap}
-              onOpenRepoTab={handleOpenRepoTab}
-              onBackToOverview={handleSelectOverview}
-            />
+            <div key="attention" className="bl-view-enter">
+              <AttentionView
+                watchlist={watchlist}
+                overviews={overviews}
+                errorMap={errorMap}
+                onOpenRepoTab={handleOpenRepoTab}
+                onBackToOverview={handleSelectOverview}
+              />
+            </div>
           ) : (
-            <OverviewView
-              watchlist={watchlist}
-              groups={groups}
-              overviews={overviews}
-              loadingMap={loadingMap}
-              errorMap={errorMap}
-              onSelectRepo={handleSelectRepo}
-              onRemoveRepo={handleRemoveRepo}
-              onSetRepoGroup={setRepoGroup}
-              onOpenAddModal={() => setAddModalOpen(true)}
-              onRetryRepo={(o, r) => void loadOneOverview(o, r, true)}
-              onResetDefaults={() => {
-                fetchedKeysRef.current.clear();
-                resetDefaults();
-                notify('Restored sample repositories');
-              }}
-              onNotify={(msg) => notify(msg)}
-            />
+            <div key="overview" className="bl-view-enter">
+              <OverviewView
+                watchlist={watchlist}
+                groups={groups}
+                overviews={overviews}
+                loadingMap={loadingMap}
+                errorMap={errorMap}
+                onSelectRepo={handleSelectRepo}
+                onRemoveRepo={handleRemoveRepo}
+                onSetRepoGroup={setRepoGroup}
+                onOpenAddModal={() => setAddModalOpen(true)}
+                onRetryRepo={(o, r) => void loadOneOverview(o, r, true)}
+                onResetDefaults={() => {
+                  fetchedKeysRef.current.clear();
+                  resetDefaults();
+                  notify('Restored sample repositories');
+                }}
+                onNotify={(msg) => notify(msg)}
+              />
+            </div>
           )}
         </main>
       </div>
@@ -495,8 +501,9 @@ export default function App() {
 
       {toast && (
         <div
+          key={toast.id}
           role="status"
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 border-2 border-[#111111] px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0px_0px_#111111] ${
+          className={`bl-toast-enter fixed bottom-5 right-5 z-50 flex items-center gap-2 border-2 border-[#111111] px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0px_0px_#111111] ${
             toast.tone === 'error'
               ? 'bg-[#FFE4E6] text-[#9F1239]'
               : 'bg-[#D8FF3E] text-[#111111]'

@@ -74,8 +74,15 @@ export function OverviewView({
         setExportOpen(false);
       }
     }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setExportOpen(false);
+    }
     document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [exportOpen]);
 
   const aggregate = useMemo(() => {
@@ -216,7 +223,7 @@ export function OverviewView({
       {/* Aggregate KPI strip (sharp neo-brutalist block grid) */}
       <section
         aria-label="Aggregate repository metrics"
-        className="nb-surface grid grid-cols-2 lg:grid-cols-5 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]"
+        className="nb-surface bl-stagger grid grid-cols-2 lg:grid-cols-5 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]"
       >
         <div className="p-4 sm:p-5 bg-white">
           <p className="text-xs font-bold text-[#525252]">
@@ -362,7 +369,7 @@ export function OverviewView({
               <ChevronDown className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
             </button>
             {exportOpen && (
-              <div className="nb-surface absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden bg-white">
+              <div className="nb-surface bl-popover-top-right absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden bg-white">
                 <button
                   type="button"
                   onClick={() => {

@@ -134,7 +134,7 @@ export function RepoCommitsTab({
             </button>
 
             {branchMenuOpen && (
-              <div className="nb-surface absolute left-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden bg-white">
+              <div className="nb-surface bl-popover-top-left absolute left-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden bg-white">
                 {branchOptions.length > 6 && (
                   <div className="border-b-2 border-[#111111] bg-[#F4F0E6] p-2">
                     <div className="relative">
@@ -319,7 +319,7 @@ export function RepoCommitsTab({
                         </div>
 
                         {isExpanded && commit.body && (
-                          <pre className="mt-2.5 whitespace-pre-wrap border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111]">
+                          <pre className="bl-row-reveal mt-2.5 whitespace-pre-wrap border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111]">
                             {commit.body}
                           </pre>
                         )}

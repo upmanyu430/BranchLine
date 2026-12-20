@@ -130,11 +130,11 @@ export function AddRepoModal({
       aria-labelledby="add-repo-title"
     >
       <div
-        className="fixed inset-0 bg-black/65"
+        className="bl-modal-backdrop fixed inset-0 bg-black/65"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="nb-surface relative z-10 w-full max-w-lg">
+      <div className="nb-surface bl-modal-panel relative z-10 w-full max-w-lg">
         {/* Header */}
         <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#D8FF3E] px-5 py-4 text-[#111111]">
           <div>
