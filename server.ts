@@ -3,6 +3,7 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
+import https from 'node:https';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -100,6 +101,8 @@ function isSafeHttpsUrl(raw: unknown): string | null {
 }
 
 function updateRateLimit(headers: Headers) {
+  const resource = headers.get('x-ratelimit-resource');
+  if (resource && resource !== 'core') return;
   const limit = Number(headers.get('x-ratelimit-limit'));
   const remaining = Number(headers.get('x-ratelimit-remaining'));
   const reset = Number(headers.get('x-ratelimit-reset'));
@@ -134,6 +137,40 @@ function buildHeaders(): Record<string, string> {
     headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
   }
   return headers;
+}
+
+function githubHttpsGet(
+  url: string,
+  headers: Record<string, string>,
+  timeoutMs: number,
+): Promise<{ status: number; headers: Headers; text: string }> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      { headers, family: 4, timeout: timeoutMs },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const respHeaders = new Headers();
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (typeof v === 'string') respHeaders.set(k, v);
+            else if (Array.isArray(v)) respHeaders.set(k, v.join(', '));
+          }
+          resolve({
+            status: res.statusCode ?? 502,
+            headers: respHeaders,
+            text: Buffer.concat(chunks).toString('utf8'),
+          });
+        });
+        res.on('error', reject);
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('The operation was aborted due to timeout'));
+    });
+    req.on('error', reject);
+  });
 }
 
 async function ghFetch<T>(
@@ -201,10 +238,7 @@ async function ghFetch<T>(
 
   const task = (async (): Promise<GhFetchResult<unknown>> => {
     try {
-      const resp = await fetch(fullUrl.toString(), {
-        headers: buildHeaders(),
-        signal: AbortSignal.timeout(12_000),
-      });
+      const resp = await githubHttpsGet(fullUrl.toString(), buildHeaders(), 12_000);
       updateRateLimit(resp.headers);
 
       if (resp.status === 202) {
@@ -251,7 +285,7 @@ async function ghFetch<T>(
         };
       }
 
-      if (!resp.ok) {
+      if (resp.status < 200 || resp.status >= 300) {
         return {
           ok: false,
           status: resp.status,
@@ -267,7 +301,7 @@ async function ghFetch<T>(
         };
       }
 
-      const body = await resp.json();
+      const body = resp.text ? JSON.parse(resp.text) : null;
       const linkHeader = resp.headers.get('link');
       setCacheEntry(cacheKey, {
         storedAt: Date.now(),

@@ -29,20 +29,20 @@ export function TopBar({
           <Menu className="h-5 w-5 stroke-[2.5]" />
         </button>
 
-        <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
+        <nav className="flex min-w-0 items-center gap-1.5 text-sm overflow-hidden" aria-label="Breadcrumb">
           {selectedRepo ? (
             <>
               <button
                 onClick={onSelectOverview}
-                className="font-bold text-[#525252] hover:text-[#111111] hover:underline underline-offset-4 dark:text-[#A3A3A3] dark:hover:text-[#F4F0E8] whitespace-nowrap shrink-0"
+                className="hidden sm:inline font-bold text-[#525252] hover:text-[#111111] hover:underline underline-offset-4 dark:text-[#A3A3A3] dark:hover:text-[#F4F0E8] whitespace-nowrap shrink-0"
               >
                 Repositories
               </button>
-              <ChevronRight className="h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
-              <span className="font-mono font-medium text-[#525252] dark:text-[#A3A3A3] truncate max-w-[140px]">
+              <ChevronRight className="hidden sm:block h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline font-mono font-medium text-[#525252] dark:text-[#A3A3A3] truncate max-w-[140px]">
                 {selectedRepo.owner}
               </span>
-              <ChevronRight className="h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
+              <ChevronRight className="hidden md:block h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
               <span className="font-mono font-bold text-[#111111] dark:text-[#F4F0E8] truncate">
                 {selectedRepo.repo}
               </span>

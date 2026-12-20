@@ -208,11 +208,15 @@ export function OverviewView({
             <span className="opacity-45">/{aggregate.loaded || aggregate.total}</span>
           </p>
           <p className="mt-1 text-xs font-bold text-[#111111]/80 tabular-nums">
-            {aggregate.failed > 0
-              ? `${aggregate.failed} failed`
-              : aggregate.building > 0
-                ? `${aggregate.building} building`
-                : 'All green'}
+            {aggregate.loaded === 0
+              ? 'Not synced'
+              : aggregate.failed > 0
+                ? `${aggregate.failed} failed`
+                : aggregate.building > 0
+                  ? `${aggregate.building} building`
+                  : aggregate.passing > 0
+                    ? 'All green'
+                    : 'No CI runs'}
           </p>
         </div>
 

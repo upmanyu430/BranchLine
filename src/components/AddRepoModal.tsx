@@ -279,6 +279,18 @@ export function AddRepoModal({
                 </div>
               )}
 
+              {userRepos.length === 0 && (
+                <div className="flex items-center justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+
               {userRepos.length > 0 && (
                 <>
                   <input
