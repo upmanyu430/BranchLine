@@ -12,7 +12,7 @@ export function Sparkline({
 }) {
   if (!ready || data.length === 0) {
     return (
-      <div className="flex h-8 w-28 items-center justify-center font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+      <div className="flex h-8 w-28 items-center justify-center font-mono text-[11px] text-[#525252]">
         Computing…
       </div>
     );

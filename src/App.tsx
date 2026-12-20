@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
-import { useTheme } from './hooks/useTheme';
 import { useWatchlist } from './hooks/useWatchlist';
 import { fetchRepoOverview, getApiStatus } from './lib/githubApi';
 import type { RateLimitInfo, RepoOverview } from './types/github';
@@ -39,7 +38,6 @@ function parseHashRepo(): { owner: string; repo: string } | null {
 }
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
   const { watchlist, addRepo, addManyRepos, removeRepo, togglePin, resetDefaults } = useWatchlist();
 
   const [selectedRepo, setSelectedRepo] = useState<{ owner: string; repo: string } | null>(
@@ -209,7 +207,7 @@ export default function App() {
     rateLimit.resetAt > Date.now();
 
   return (
-    <div className="min-h-screen flex bg-[#F4F0E6] text-[#111111] dark:bg-[#101010] dark:text-[#F4F0E8]">
+    <div className="min-h-screen flex bg-[#F4F0E6] text-[#111111]">
       <Sidebar
         watchlist={watchlist}
         overviews={overviews}
@@ -218,8 +216,6 @@ export default function App() {
         onSelectRepo={handleSelectRepo}
         onOpenAddModal={() => setAddModalOpen(true)}
         onTogglePin={togglePin}
-        theme={theme}
-        onToggleTheme={toggleTheme}
         rateLimit={rateLimit}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -239,7 +235,7 @@ export default function App() {
           {quotaExhausted && (
             <div
               role="status"
-              className="mb-6 flex items-start gap-3 border-2 border-[#111111] bg-[#FFD43B] px-4 py-3 text-xs text-[#111111] shadow-[4px_4px_0px_0px_#111111] dark:border-[#EAE4D7] dark:shadow-[4px_4px_0px_0px_#EAE4D7]"
+              className="mb-6 flex items-start gap-3 border-2 border-[#111111] bg-[#FFD43B] px-4 py-3 text-xs text-[#111111] shadow-[4px_4px_0px_0px_#111111]"
             >
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 stroke-[2.5]" aria-hidden="true" />
               <div className="space-y-0.5">
@@ -306,7 +302,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 border-2 border-[#111111] px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0px_0px_#111111] dark:border-[#EAE4D7] dark:shadow-[4px_4px_0px_0px_#EAE4D7] ${
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 border-2 border-[#111111] px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0px_0px_#111111] ${
             toast.tone === 'error'
               ? 'bg-[#FFE4E6] text-[#9F1239]'
               : 'bg-[#D8FF3E] text-[#111111]'

@@ -18,27 +18,27 @@ const META: Record<
   passing: {
     label: 'Passing',
     shortLabel: 'Built',
-    className: 'text-[#15803D] dark:text-[#4ADE80]',
+    className: 'text-[#15803D]',
   },
   building: {
     label: 'Building',
     shortLabel: 'Building',
-    className: 'text-[#B45309] dark:text-[#FFD43B]',
+    className: 'text-[#B45309]',
   },
   failed: {
     label: 'Failed',
     shortLabel: 'Failed',
-    className: 'text-[#BE123C] dark:text-[#FB7185]',
+    className: 'text-[#BE123C]',
   },
   cancelled: {
     label: 'Cancelled',
     shortLabel: 'Cancelled',
-    className: 'text-[#525252] dark:text-[#A3A3A3]',
+    className: 'text-[#525252]',
   },
   none: {
     label: 'No CI',
     shortLabel: 'No CI',
-    className: 'text-[#525252] dark:text-[#A3A3A3]',
+    className: 'text-[#525252]',
   },
 };
 

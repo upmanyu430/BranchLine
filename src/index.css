@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -11,26 +10,16 @@
     font-family: var(--font-sans);
   }
 
-  .dark body {
-    letter-spacing: 0.008em;
-  }
-
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Neo-brutalist structural utilities (cleanly paired for light & dark mode) */
+/* Neo-brutalist structural utilities */
 .nb-surface {
   background-color: #FFFFFF;
   border: 2px solid #111111;
   box-shadow: 4px 4px 0px 0px #111111;
-}
-
-.dark .nb-surface {
-  background-color: #1A1A1A;
-  border: 2px solid #EAE4D7;
-  box-shadow: 4px 4px 0px 0px #EAE4D7;
 }
 
 .nb-surface-sm {
@@ -39,24 +28,11 @@
   box-shadow: 2px 2px 0px 0px #111111;
 }
 
-.dark .nb-surface-sm {
-  background-color: #1A1A1A;
-  border: 2px solid #EAE4D7;
-  box-shadow: 2px 2px 0px 0px #EAE4D7;
-}
-
 .nb-tooltip {
   background-color: #FFFFFF;
   border: 2px solid #111111;
   box-shadow: 3px 3px 0px 0px #111111;
   color: #111111;
-}
-
-.dark .nb-tooltip {
-  background-color: #1A1A1A;
-  border: 2px solid #EAE4D7;
-  box-shadow: 3px 3px 0px 0px #EAE4D7;
-  color: #F4F0E8;
 }
 
 .nb-btn {
@@ -75,19 +51,6 @@
   box-shadow: 0px 0px 0px 0px #111111;
 }
 
-.dark .nb-btn {
-  border: 2px solid #EAE4D7;
-  box-shadow: 2px 2px 0px 0px #EAE4D7;
-}
-
-.dark .nb-btn:hover:not(:disabled) {
-  box-shadow: 3px 3px 0px 0px #EAE4D7;
-}
-
-.dark .nb-btn:active:not(:disabled) {
-  box-shadow: 0px 0px 0px 0px #EAE4D7;
-}
-
 .nb-input {
   border: 2px solid #111111;
   background-color: #FFFFFF;
@@ -98,16 +61,6 @@
 .nb-input:focus {
   outline: none;
   box-shadow: 3px 3px 0px 0px #111111;
-}
-
-.dark .nb-input {
-  border: 2px solid #EAE4D7;
-  background-color: #141414;
-  color: #F4F0E8;
-}
-
-.dark .nb-input:focus {
-  box-shadow: 3px 3px 0px 0px #D8FF3E;
 }
 
 /* Crisp flat scrollbars */
@@ -123,11 +76,6 @@
 ::-webkit-scrollbar-thumb {
   background: #111111;
   border: 2px solid #F4F0E6;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #EAE4D7;
-  border: 2px solid #101010;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -145,10 +145,10 @@ export function OverviewView({
   if (watchlist.length === 0) {
     return (
       <div className="nb-surface mx-auto max-w-2xl p-10 text-center mt-10">
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#111111] dark:text-[#F4F0E8]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#111111]">
           Track your first GitHub repository
         </h1>
-        <p className="mt-2 text-sm text-[#525252] dark:text-[#A3A3A3]">
+        <p className="mt-2 text-sm text-[#525252]">
           Add any public repository or import from a GitHub username to monitor build status, merges, active worktrees, and commit velocity.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -174,10 +174,10 @@ export function OverviewView({
     <div className="space-y-7">
       {/* Heading */}
       <div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111] dark:text-[#F4F0E8]">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111]">
           Repository progress
         </h1>
-        <p className="mt-1.5 text-sm font-medium text-[#525252] dark:text-[#A3A3A3]">
+        <p className="mt-1.5 text-sm font-medium text-[#525252]">
           Live builds, pull request merges, active branch worktrees, and commit velocity across your tracked repositories.
         </p>
       </div>
@@ -185,16 +185,16 @@ export function OverviewView({
       {/* Aggregate KPI strip (sharp neo-brutalist block grid) */}
       <section
         aria-label="Aggregate repository metrics"
-        className="nb-surface grid grid-cols-2 lg:grid-cols-5 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111] dark:divide-[#EAE4D7]"
+        className="nb-surface grid grid-cols-2 lg:grid-cols-5 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]"
       >
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1A1A1A]">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">
+        <div className="p-4 sm:p-5 bg-white">
+          <p className="text-xs font-bold text-[#525252]">
             Tracked repos
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {aggregate.total}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+          <p className="mt-1 text-xs font-medium text-[#525252]">
             {aggregate.loaded} synced
           </p>
         </div>
@@ -220,38 +220,38 @@ export function OverviewView({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1A1A1A]">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">
+        <div className="p-4 sm:p-5 bg-white">
+          <p className="text-xs font-bold text-[#525252]">
             Recent merges
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {formatNumber(aggregate.mergedPrs)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+          <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
             {formatNumber(aggregate.openPrs)} open PRs
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1A1A1A]">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">
+        <div className="p-4 sm:p-5 bg-white">
+          <p className="text-xs font-bold text-[#525252]">
             Active worktrees
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {formatNumber(aggregate.worktrees)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+          <p className="mt-1 text-xs font-medium text-[#525252]">
             Branches & open PRs
           </p>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 p-4 sm:p-5 bg-white dark:bg-[#1A1A1A]">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">
+        <div className="col-span-2 lg:col-span-1 p-4 sm:p-5 bg-white">
+          <p className="text-xs font-bold text-[#525252]">
             Total commits
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {formatCompact(aggregate.commitsTotal)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+          <p className="mt-1 text-xs font-medium text-[#525252]">
             Default branches
           </p>
         </div>
@@ -259,17 +259,17 @@ export function OverviewView({
 
       {/* Toolbar: Segmented filter + Search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111] dark:border-[#EAE4D7] dark:bg-[#1A1A1A] dark:shadow-[2px_2px_0px_0px_#EAE4D7]">
+        <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
           {filterOptions.map((opt, idx) => (
             <button
               key={opt.id}
               onClick={() => setStatusFilter(opt.id)}
               className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                idx > 0 ? 'border-l-2 border-[#111111] dark:border-[#EAE4D7]' : ''
+                idx > 0 ? 'border-l-2 border-[#111111]' : ''
               } ${
                 statusFilter === opt.id
-                  ? 'bg-[#111111] text-[#D8FF3E] dark:bg-[#D8FF3E] dark:text-[#111111]'
-                  : 'text-[#111111] hover:bg-[#F4F0E6] dark:text-[#F4F0E8] dark:hover:bg-[#262626]'
+                  ? 'bg-[#111111] text-[#D8FF3E]'
+                  : 'text-[#111111] hover:bg-[#F4F0E6]'
               }`}
             >
               {opt.label} <span className="opacity-70">{opt.count}</span>
@@ -279,7 +279,7 @@ export function OverviewView({
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] dark:text-[#A3A3A3] stroke-[2.5]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
             aria-hidden="true"
           />
           <input
@@ -297,7 +297,7 @@ export function OverviewView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b-2 border-[#111111] bg-[#F4F0E6] text-xs font-extrabold text-[#111111] dark:border-[#EAE4D7] dark:bg-[#141414] dark:text-[#F4F0E8]">
+              <tr className="border-b-2 border-[#111111] bg-[#F4F0E6] text-xs font-extrabold text-[#111111]">
                 <th className="py-3.5 pl-4 pr-3">
                   <button
                     onClick={() => toggleSort('name')}
@@ -352,10 +352,10 @@ export function OverviewView({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-[#111111] dark:divide-[#EAE4D7] text-sm">
+            <tbody className="divide-y-2 divide-[#111111] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 px-4 text-center text-sm font-medium text-[#525252] dark:text-[#A3A3A3]">
+                  <td colSpan={8} className="py-12 px-4 text-center text-sm font-medium text-[#525252]">
                     No repositories match your current filter.
                   </td>
                 </tr>
@@ -371,26 +371,26 @@ export function OverviewView({
                     return (
                       <tr key={item.fullName} className="animate-pulse">
                         <td className="py-4 pl-4 pr-3">
-                          <div className="h-4 w-40 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
-                          <div className="mt-2 h-3 w-56 bg-[#F0ECE2] dark:bg-[#222222]" />
+                          <div className="h-4 w-40 bg-[#E5E0D5]" />
+                          <div className="mt-2 h-3 w-56 bg-[#F0ECE2]" />
                         </td>
                         <td className="py-4 px-3">
-                          <div className="h-4 w-16 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
+                          <div className="h-4 w-16 bg-[#E5E0D5]" />
                         </td>
                         <td className="py-4 px-3">
-                          <div className="ml-auto h-4 w-12 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
+                          <div className="ml-auto h-4 w-12 bg-[#E5E0D5]" />
                         </td>
                         <td className="py-4 px-3">
-                          <div className="ml-auto h-4 w-10 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
+                          <div className="ml-auto h-4 w-10 bg-[#E5E0D5]" />
                         </td>
                         <td className="py-4 px-3">
-                          <div className="ml-auto h-4 w-14 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
+                          <div className="ml-auto h-4 w-14 bg-[#E5E0D5]" />
                         </td>
                         <td className="hidden xl:table-cell py-4 px-3">
-                          <div className="h-6 w-24 bg-[#F0ECE2] dark:bg-[#222222]" />
+                          <div className="h-6 w-24 bg-[#F0ECE2]" />
                         </td>
                         <td className="hidden md:table-cell py-4 px-3">
-                          <div className="ml-auto h-4 w-14 bg-[#E5E0D5] dark:bg-[#2A2A2A]" />
+                          <div className="ml-auto h-4 w-14 bg-[#E5E0D5]" />
                         </td>
                         <td className="py-4 pl-2 pr-4" />
                       </tr>
@@ -399,19 +399,19 @@ export function OverviewView({
 
                   if (error && !ov) {
                     return (
-                      <tr key={item.fullName} className="bg-[#FFE4E6] dark:bg-[#2A1215]">
+                      <tr key={item.fullName} className="bg-[#FFE4E6]">
                         <td colSpan={7} className="py-4 pl-4 pr-3">
                           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-                            <span className="font-mono text-[#111111] dark:text-[#F4F0E8]">
+                            <span className="font-mono text-[#111111]">
                               {item.fullName}
                             </span>
-                            <span className="inline-flex items-center gap-1.5 text-[#9F1239] dark:text-[#FDA4AF]">
+                            <span className="inline-flex items-center gap-1.5 text-[#9F1239]">
                               <AlertTriangle className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
                               <span>{error}</span>
                             </span>
                             <button
                               onClick={() => onRetryRepo(item.owner, item.repo)}
-                              className="underline text-[#111111] dark:text-[#D8FF3E]"
+                              className="underline text-[#111111]"
                             >
                               Retry
                             </button>
@@ -420,7 +420,7 @@ export function OverviewView({
                         <td className="py-4 pl-2 pr-4 text-right">
                           <button
                             onClick={() => onRemoveRepo(item.fullName)}
-                            className="p-1.5 text-[#111111] hover:bg-[#111111] hover:text-white dark:text-[#F4F0E8] dark:hover:bg-[#EAE4D7] dark:hover:text-[#111111]"
+                            className="p-1.5 text-[#111111] hover:bg-[#111111] hover:text-white"
                             aria-label={`Remove ${item.fullName}`}
                           >
                             <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -434,27 +434,27 @@ export function OverviewView({
                     <tr
                       key={item.fullName}
                       onClick={() => onSelectRepo(item.owner, item.repo)}
-                      className="group cursor-pointer hover:bg-[#FAF7EE] dark:hover:bg-[#222222] transition-colors"
+                      className="group cursor-pointer hover:bg-[#FAF7EE] transition-colors"
                     >
                       <td className="py-4 pl-4 pr-3 max-w-[340px]">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-bold text-[#111111] dark:text-[#F4F0E8] truncate">
-                            <span className="font-normal text-[#6B6B6B] dark:text-[#A3A3A3]">
+                          <span className="font-bold text-[#111111] truncate">
+                            <span className="font-normal text-[#6B6B6B]">
                               {item.owner}/
                             </span>
                             {item.repo}
                           </span>
                           {ov?.latestRelease?.tagName && (
-                            <span className="font-mono text-[11px] font-medium text-[#525252] dark:text-[#A3A3A3] whitespace-nowrap shrink-0">
+                            <span className="font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap shrink-0">
                               {ov.latestRelease.tagName}
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-[#525252] dark:text-[#A3A3A3] truncate">
+                        <div className="mt-1 flex items-center gap-2 text-xs text-[#525252] truncate">
                           {ov?.language && (
                             <span className="inline-flex items-center gap-1.5 shrink-0 font-medium">
                               <span
-                                className="h-2.5 w-2.5 border border-[#111111] dark:border-[#EAE4D7]"
+                                className="h-2.5 w-2.5 border border-[#111111]"
                                 style={{ backgroundColor: languageColor(ov.language) }}
                                 aria-hidden="true"
                               />
@@ -466,7 +466,7 @@ export function OverviewView({
                           {ov?.stale && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-bold text-[#B45309] dark:text-[#FFD43B] shrink-0">
+                              <span className="font-bold text-[#B45309] shrink-0">
                                 Cached
                               </span>
                             </>
@@ -478,7 +478,7 @@ export function OverviewView({
                         {ov ? (
                           <div>
                             <BuildStatusIndicator state={ov.buildState} useShortLabel />
-                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3] tabular-nums whitespace-nowrap">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums whitespace-nowrap">
                               {ov.recentPassRate !== null
                                 ? `${ov.recentPassRate}% pass`
                                 : ov.buildSource === 'status'
@@ -494,10 +494,10 @@ export function OverviewView({
                       <td className="py-4 px-3 text-right align-middle whitespace-nowrap">
                         {ov ? (
                           <div>
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111]">
                               {ov.prSummary.mergedRecent}
                             </span>
-                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums">
                               {ov.openPrCount} open
                             </p>
                           </div>
@@ -509,10 +509,10 @@ export function OverviewView({
                       <td className="py-4 px-3 text-right align-middle whitespace-nowrap">
                         {ov ? (
                           <div>
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111]">
                               {ov.branchesCapped ? `${ov.activeWorktreeCount}+` : ov.activeWorktreeCount}
                             </span>
-                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums">
                               {ov.branchesCapped ? `${ov.branchCount}+` : ov.branchCount} br
                             </p>
                           </div>
@@ -524,10 +524,10 @@ export function OverviewView({
                       <td className="py-4 px-3 text-right align-middle whitespace-nowrap">
                         {ov ? (
                           <div>
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-[#111111]">
                               {formatNumber(ov.totalCommits)}
                             </span>
-                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#525252] tabular-nums">
                               {ov.commitsLast12Weeks !== null
                                 ? `${formatCompact(ov.commitsLast12Weeks)} / 12w`
                                 : ov.latestCommit?.sha || '—'}
@@ -552,7 +552,7 @@ export function OverviewView({
                       </td>
 
                       <td className="hidden md:table-cell py-4 px-3 text-right align-middle whitespace-nowrap">
-                        <span className="font-mono text-xs font-medium tabular-nums text-[#525252] dark:text-[#A3A3A3]">
+                        <span className="font-mono text-xs font-medium tabular-nums text-[#525252]">
                           {formatRelativeTime(ov?.pushedAt)}
                         </span>
                       </td>
@@ -566,7 +566,7 @@ export function OverviewView({
                             href={ghHref}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 border-2 border-transparent text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111] dark:text-[#A3A3A3] dark:hover:border-[#EAE4D7] dark:hover:bg-[#141414] dark:hover:text-[#F4F0E8]"
+                            className="p-1.5 border-2 border-transparent text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
                             title="Open on GitHub"
                             aria-label={`Open ${item.fullName} on GitHub`}
                           >
@@ -574,7 +574,7 @@ export function OverviewView({
                           </a>
                           <button
                             onClick={() => onRemoveRepo(item.fullName)}
-                            className="p-1.5 border-2 border-transparent text-[#525252] hover:border-[#111111] hover:bg-[#FFE4E6] hover:text-[#9F1239] dark:text-[#A3A3A3] dark:hover:border-[#FB7185] dark:hover:bg-[#2A1215] dark:hover:text-[#FDA4AF]"
+                            className="p-1.5 border-2 border-transparent text-[#525252] hover:border-[#111111] hover:bg-[#FFE4E6] hover:text-[#9F1239]"
                             title="Remove repository"
                             aria-label={`Remove ${item.fullName}`}
                           >
@@ -582,7 +582,7 @@ export function OverviewView({
                           </button>
                           <button
                             onClick={() => onSelectRepo(item.owner, item.repo)}
-                            className="p-1.5 border-2 border-transparent text-[#111111] group-hover:bg-[#D8FF3E] group-hover:border-[#111111] dark:text-[#F4F0E8] dark:group-hover:text-[#111111]"
+                            className="p-1.5 border-2 border-transparent text-[#111111] group-hover:bg-[#D8FF3E] group-hover:border-[#111111]"
                             aria-label={`Open ${item.fullName} details`}
                           >
                             <ChevronRight className="h-4 w-4 stroke-[2.5]" />
@@ -598,7 +598,7 @@ export function OverviewView({
         </div>
       </div>
 
-      <p className="text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+      <p className="text-xs font-medium text-[#525252]">
         Merge totals on the overview reflect each repository’s latest 100 updated pull requests. Click any row for full merge velocity, build run logs, branch divergence, and commit history.
       </p>
     </div>

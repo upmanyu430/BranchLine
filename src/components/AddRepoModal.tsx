@@ -136,7 +136,7 @@ export function AddRepoModal({
       />
       <div className="nb-surface relative z-10 w-full max-w-lg">
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#D8FF3E] px-5 py-4 text-[#111111] dark:border-[#EAE4D7]">
+        <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#D8FF3E] px-5 py-4 text-[#111111]">
           <div>
             <h2 id="add-repo-title" className="text-lg font-extrabold tracking-tight">
               Add repository
@@ -156,14 +156,14 @@ export function AddRepoModal({
 
         {/* Mode segmented switch */}
         <div className="px-5 pt-4">
-          <div className="inline-flex border-2 border-[#111111] bg-[#F4F0E6] dark:border-[#EAE4D7] dark:bg-[#101010]">
+          <div className="inline-flex border-2 border-[#111111] bg-[#F4F0E6]">
             <button
               type="button"
               onClick={() => setMode('single')}
-              className={`px-3.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap border-r-2 border-[#111111] dark:border-[#EAE4D7] ${
+              className={`px-3.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap border-r-2 border-[#111111] ${
                 mode === 'single'
-                  ? 'bg-[#111111] text-[#F4F0E8] dark:bg-[#D8FF3E] dark:text-[#111111]'
-                  : 'text-[#111111] hover:bg-white dark:text-[#EAE4D7] dark:hover:bg-[#1F1F1F]'
+                  ? 'bg-[#111111] text-[#F4F0E8]'
+                  : 'text-[#111111] hover:bg-white'
               }`}
             >
               Repository URL
@@ -173,8 +173,8 @@ export function AddRepoModal({
               onClick={() => setMode('user')}
               className={`px-3.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
                 mode === 'user'
-                  ? 'bg-[#111111] text-[#F4F0E8] dark:bg-[#D8FF3E] dark:text-[#111111]'
-                  : 'text-[#111111] hover:bg-white dark:text-[#EAE4D7] dark:hover:bg-[#1F1F1F]'
+                  ? 'bg-[#111111] text-[#F4F0E8]'
+                  : 'text-[#111111] hover:bg-white'
               }`}
             >
               Import by username
@@ -189,13 +189,13 @@ export function AddRepoModal({
               <div>
                 <label
                   htmlFor="repo-slug-input"
-                  className="block text-xs font-bold text-[#111111] dark:text-[#F4F0E8] mb-1.5"
+                  className="block text-xs font-bold text-[#111111] mb-1.5"
                 >
                   GitHub repository
                 </label>
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] dark:text-[#A3A3A3] stroke-[2.5]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
                     aria-hidden="true"
                   />
                   <input
@@ -211,14 +211,14 @@ export function AddRepoModal({
                     className="nb-input w-full pl-9 pr-3 py-2.5 text-sm font-medium placeholder:text-[#737373]"
                   />
                 </div>
-                <p className="mt-2 text-xs text-[#525252] dark:text-[#A3A3A3]">
+                <p className="mt-2 text-xs text-[#525252]">
                   Examples: <span className="font-mono font-bold">facebook/react</span> ·{' '}
                   <span className="font-mono font-bold">vercel/next.js</span>
                 </p>
               </div>
 
               {singleError && (
-                <div className="flex items-start gap-2 border-2 border-[#111111] bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#9F1239] dark:border-[#FB7185] dark:bg-[#2A1215] dark:text-[#FDA4AF]">
+                <div className="flex items-start gap-2 border-2 border-[#111111] bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#9F1239]">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 stroke-[2.5]" aria-hidden="true" />
                   <span>{singleError}</span>
                 </div>
@@ -228,7 +228,7 @@ export function AddRepoModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                  className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111]"
                 >
                   Cancel
                 </button>
@@ -247,7 +247,7 @@ export function AddRepoModal({
               <form onSubmit={handleUserSearch} className="flex items-center gap-2.5">
                 <div className="relative flex-1">
                   <User
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] dark:text-[#A3A3A3] stroke-[2.5]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
                     aria-hidden="true"
                   />
                   <input
@@ -265,7 +265,7 @@ export function AddRepoModal({
                 <button
                   type="submit"
                   disabled={userLoading || !usernameInput.trim()}
-                  className="nb-btn inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-xs font-bold text-[#F4F0E8] disabled:opacity-60 dark:bg-[#D8FF3E] dark:text-[#111111] whitespace-nowrap shrink-0"
+                  className="nb-btn inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-xs font-bold text-[#F4F0E8] disabled:opacity-60 whitespace-nowrap shrink-0"
                 >
                   {userLoading && <Loader2 className="h-3.5 w-3.5 animate-spin stroke-[2.5]" />}
                   <span>Load repos</span>
@@ -273,7 +273,7 @@ export function AddRepoModal({
               </form>
 
               {userError && (
-                <div className="flex items-start gap-2 border-2 border-[#111111] bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#9F1239] dark:border-[#FB7185] dark:bg-[#2A1215] dark:text-[#FDA4AF]">
+                <div className="flex items-start gap-2 border-2 border-[#111111] bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#9F1239]">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 stroke-[2.5]" aria-hidden="true" />
                   <span>{userError}</span>
                 </div>
@@ -284,7 +284,7 @@ export function AddRepoModal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                    className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111]"
                   >
                     Cancel
                   </button>
@@ -301,7 +301,7 @@ export function AddRepoModal({
                     className="nb-input w-full px-3 py-2 text-xs font-medium placeholder:text-[#737373]"
                   />
 
-                  <ul className="max-h-60 divide-y-2 divide-[#111111] overflow-y-auto border-2 border-[#111111] dark:divide-[#EAE4D7] dark:border-[#EAE4D7]">
+                  <ul className="max-h-60 divide-y-2 divide-[#111111] overflow-y-auto border-2 border-[#111111]">
                     {filteredUserRepos.map((r) => {
                       const alreadyAdded = existingSet.has(r.fullName.toLowerCase());
                       const checked = selectedNames.has(r.fullName);
@@ -313,18 +313,18 @@ export function AddRepoModal({
                             onClick={() => toggleSelected(r.fullName)}
                             className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors ${
                               alreadyAdded
-                                ? 'opacity-50 cursor-not-allowed bg-[#F4F0E6] dark:bg-[#141414]'
+                                ? 'opacity-50 cursor-not-allowed bg-[#F4F0E6]'
                                 : checked
                                   ? 'bg-[#D8FF3E] text-[#111111]'
-                                  : 'bg-white hover:bg-[#F4F0E6] dark:bg-[#1A1A1A] dark:hover:bg-[#242424]'
+                                  : 'bg-white hover:bg-[#F4F0E6]'
                             }`}
                           >
                             <div className="flex items-start gap-2.5 min-w-0">
                               <span
-                                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border-2 border-[#111111] dark:border-[#EAE4D7] ${
+                                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border-2 border-[#111111] ${
                                   alreadyAdded || checked
                                     ? 'bg-[#111111] text-[#D8FF3E]'
-                                    : 'bg-white dark:bg-[#141414]'
+                                    : 'bg-white'
                                 }`}
                               >
                                 {(alreadyAdded || checked) && <Check className="h-3 w-3 stroke-[3]" />}
@@ -360,14 +360,14 @@ export function AddRepoModal({
                   </ul>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="font-mono text-xs font-bold text-[#111111] dark:text-[#F4F0E8] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[#111111] tabular-nums">
                       {selectedNames.size} selected
                     </span>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={onClose}
-                        className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                        className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111]"
                       >
                         Cancel
                       </button>

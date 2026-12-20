@@ -18,12 +18,12 @@ export function TopBar({
   onOpenMobileMenu,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-2 border-[#111111] bg-[#FFFDF8] px-4 sm:px-6 dark:border-[#EAE4D7] dark:bg-[#141414]">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-2 border-[#111111] bg-[#FFFDF8] px-4 sm:px-6">
       {/* Left: Mobile drawer button + contextual breadcrumb */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={onOpenMobileMenu}
-          className="lg:hidden nb-btn bg-white text-[#111111] p-1.5 dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+          className="lg:hidden nb-btn bg-white text-[#111111] p-1.5"
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5 stroke-[2.5]" />
@@ -34,21 +34,21 @@ export function TopBar({
             <>
               <button
                 onClick={onSelectOverview}
-                className="hidden sm:inline font-bold text-[#525252] hover:text-[#111111] hover:underline underline-offset-4 dark:text-[#A3A3A3] dark:hover:text-[#F4F0E8] whitespace-nowrap shrink-0"
+                className="hidden sm:inline font-bold text-[#525252] hover:text-[#111111] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
               >
                 Repositories
               </button>
-              <ChevronRight className="hidden sm:block h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
-              <span className="hidden md:inline font-mono font-medium text-[#525252] dark:text-[#A3A3A3] truncate max-w-[140px]">
+              <ChevronRight className="hidden sm:block h-4 w-4 text-[#111111] stroke-[2.5] shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline font-mono font-medium text-[#525252] truncate max-w-[140px]">
                 {selectedRepo.owner}
               </span>
-              <ChevronRight className="hidden md:block h-4 w-4 text-[#111111] dark:text-[#EAE4D7] stroke-[2.5] shrink-0" aria-hidden="true" />
-              <span className="font-mono font-bold text-[#111111] dark:text-[#F4F0E8] truncate">
+              <ChevronRight className="hidden md:block h-4 w-4 text-[#111111] stroke-[2.5] shrink-0" aria-hidden="true" />
+              <span className="font-mono font-bold text-[#111111] truncate">
                 {selectedRepo.repo}
               </span>
             </>
           ) : (
-            <span className="text-base font-extrabold tracking-tight text-[#111111] dark:text-[#F4F0E8] whitespace-nowrap">
+            <span className="text-base font-extrabold tracking-tight text-[#111111] whitespace-nowrap">
               Overview
             </span>
           )}
@@ -60,7 +60,7 @@ export function TopBar({
         <button
           onClick={onRefresh}
           disabled={refreshing}
-          className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] disabled:opacity-60 dark:bg-[#1A1A1A] dark:text-[#F4F0E8] whitespace-nowrap shrink-0"
+          className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] disabled:opacity-60 whitespace-nowrap shrink-0"
           title="Refresh data from GitHub"
         >
           <RefreshCw

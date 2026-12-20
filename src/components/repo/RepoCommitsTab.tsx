@@ -85,10 +85,10 @@ export function RepoCommitsTab({
               id="branch-select"
               value={selectedBranch || defaultBranch}
               onChange={(e) => onBranchChange(e.target.value)}
-              className="bg-transparent font-mono text-xs font-bold text-[#111111] focus:outline-none dark:text-[#F4F0E8] max-w-[200px]"
+              className="bg-transparent font-mono text-xs font-bold text-[#111111] focus:outline-none max-w-[200px]"
             >
               {branchOptions.map((br) => (
-                <option key={br} value={br} className="bg-white text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]">
+                <option key={br} value={br} className="bg-white text-[#111111]">
                   {br}
                 </option>
               ))}
@@ -96,8 +96,8 @@ export function RepoCommitsTab({
           </div>
 
           {data && (
-            <span className="text-xs font-medium text-[#525252] dark:text-[#A3A3A3] tabular-nums">
-              <span className="font-mono font-bold text-[#111111] dark:text-[#F4F0E8]">
+            <span className="text-xs font-medium text-[#525252] tabular-nums">
+              <span className="font-mono font-bold text-[#111111]">
                 {formatNumber(data.totalCommits)}
               </span>{' '}
               total commits on branch
@@ -107,7 +107,7 @@ export function RepoCommitsTab({
 
         <div className="relative w-full sm:w-64">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] dark:text-[#A3A3A3] stroke-[2.5]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
             aria-hidden="true"
           />
           <input
@@ -123,11 +123,11 @@ export function RepoCommitsTab({
       {loading && !data ? (
         <div className="nb-surface space-y-2 p-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-12 animate-pulse bg-[#F0ECE2] dark:bg-[#242424]" />
+            <div key={i} className="h-12 animate-pulse bg-[#F0ECE2]" />
           ))}
         </div>
       ) : error && !data ? (
-        <div className="border-2 border-[#111111] bg-[#FFE4E6] p-6 text-sm font-bold text-[#9F1239] shadow-[4px_4px_0px_0px_#111111] dark:border-[#FB7185] dark:bg-[#2A1215] dark:text-[#FDA4AF]">
+        <div className="border-2 border-[#111111] bg-[#FFE4E6] p-6 text-sm font-bold text-[#9F1239] shadow-[4px_4px_0px_0px_#111111]">
           <p>{error}</p>
           <button
             onClick={onRetry}
@@ -138,9 +138,9 @@ export function RepoCommitsTab({
         </div>
       ) : (
         <div className="nb-surface overflow-hidden">
-          <ul className="divide-y-2 divide-[#111111]/20 dark:divide-[#EAE4D7]/20">
+          <ul className="divide-y-2 divide-[#111111]/20">
             {filtered.length === 0 ? (
-              <li className="py-10 px-4 text-center text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+              <li className="py-10 px-4 text-center text-xs font-medium text-[#525252]">
                 No commits match your filter on this page.
               </li>
             ) : (
@@ -151,14 +151,14 @@ export function RepoCommitsTab({
                 return (
                   <li
                     key={commit.fullSha}
-                    className="px-4 py-3.5 hover:bg-[#FAF7EE] dark:hover:bg-[#222222] transition-colors"
+                    className="px-4 py-3.5 hover:bg-[#FAF7EE] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 min-w-0">
                           {isMerge && (
                             <GitMerge
-                              className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#15803D] dark:text-[#4ADE80]"
+                              className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#15803D]"
                               aria-label="Merge commit"
                             />
                           )}
@@ -168,27 +168,27 @@ export function RepoCommitsTab({
                               onClick={() =>
                                 setExpandedSha(isExpanded ? null : commit.fullSha)
                               }
-                              className="text-left text-sm font-bold text-[#111111] hover:underline dark:text-[#F4F0E8] truncate"
+                              className="text-left text-sm font-bold text-[#111111] hover:underline truncate"
                             >
                               {commit.message}
                             </button>
                           ) : (
-                            <span className="text-sm font-bold text-[#111111] dark:text-[#F4F0E8] truncate">
+                            <span className="text-sm font-bold text-[#111111] truncate">
                               {commit.message}
                             </span>
                           )}
                         </div>
 
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525252] dark:text-[#A3A3A3]">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525252]">
                           {commit.authorAvatar && (
                             <img
                               src={commit.authorAvatar}
                               alt={commit.authorName}
                               referrerPolicy="no-referrer"
-                              className="h-4 w-4 object-cover border border-[#111111] dark:border-[#EAE4D7]"
+                              className="h-4 w-4 object-cover border border-[#111111]"
                             />
                           )}
-                          <span className="font-bold text-[#111111] dark:text-[#F4F0E8]">
+                          <span className="font-bold text-[#111111]">
                             {commit.authorLogin || commit.authorName}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -198,7 +198,7 @@ export function RepoCommitsTab({
                           {isMerge && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-bold text-[#15803D] dark:text-[#4ADE80]">
+                              <span className="font-bold text-[#15803D]">
                                 Merge commit
                               </span>
                             </>
@@ -212,7 +212,7 @@ export function RepoCommitsTab({
                         </div>
 
                         {isExpanded && commit.body && (
-                          <pre className="mt-2.5 whitespace-pre-wrap border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111] dark:border-[#EAE4D7] dark:bg-[#101010] dark:text-[#F4F0E8]">
+                          <pre className="mt-2.5 whitespace-pre-wrap border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111]">
                             {commit.body}
                           </pre>
                         )}
@@ -222,11 +222,11 @@ export function RepoCommitsTab({
                         <button
                           type="button"
                           onClick={() => copySha(commit.fullSha, commit.sha)}
-                          className="nb-btn inline-flex items-center gap-1.5 bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#111111] dark:bg-[#141414] dark:text-[#F4F0E8]"
+                          className="nb-btn inline-flex items-center gap-1.5 bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#111111]"
                           title="Copy full SHA"
                         >
                           {copiedSha === commit.sha ? (
-                            <Check className="h-3 w-3 stroke-[3] text-[#15803D] dark:text-[#4ADE80]" />
+                            <Check className="h-3 w-3 stroke-[3] text-[#15803D]" />
                           ) : (
                             <Copy className="h-3 w-3 stroke-[2.5]" />
                           )}
@@ -237,7 +237,7 @@ export function RepoCommitsTab({
                             href={href}
                             target="_blank"
                             rel="noreferrer"
-                            className="border-2 border-transparent p-1.5 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111] dark:text-[#A3A3A3] dark:hover:border-[#EAE4D7] dark:hover:bg-[#141414] dark:hover:text-[#F4F0E8]"
+                            className="border-2 border-transparent p-1.5 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
                             aria-label={`View commit ${commit.sha} on GitHub`}
                           >
                             <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -253,15 +253,15 @@ export function RepoCommitsTab({
 
           {/* Pagination */}
           {data && (page > 1 || data.hasNextPage) && (
-            <div className="flex items-center justify-between border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs dark:border-[#EAE4D7] dark:bg-[#141414]">
-              <span className="font-mono font-bold text-[#111111] dark:text-[#F4F0E8] tabular-nums">
+            <div className="flex items-center justify-between border-t-2 border-[#111111] bg-[#F4F0E6] px-4 py-3 text-xs">
+              <span className="font-mono font-bold text-[#111111] tabular-nums">
                 Page {page}
               </span>
               <div className="flex items-center gap-2.5">
                 <button
                   disabled={page <= 1 || loading}
                   onClick={() => onPageChange(page - 1)}
-                  className="nb-btn inline-flex items-center gap-1 bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50 dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                  className="nb-btn inline-flex items-center gap-1 bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 stroke-[2.5]" />
                   Previous
@@ -269,7 +269,7 @@ export function RepoCommitsTab({
                 <button
                   disabled={!data.hasNextPage || loading}
                   onClick={() => onPageChange(page + 1)}
-                  className="nb-btn inline-flex items-center gap-1 bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50 dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+                  className="nb-btn inline-flex items-center gap-1 bg-white px-3 py-1.5 font-bold text-[#111111] disabled:opacity-50"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />

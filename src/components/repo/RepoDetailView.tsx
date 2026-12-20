@@ -285,7 +285,7 @@ export function RepoDetailView({
   if (overviewError && !overview) {
     return (
       <div className="nb-surface mx-auto max-w-xl p-10 text-center mt-10">
-        <p className="text-sm font-bold text-[#9F1239] dark:text-[#FDA4AF]">{overviewError}</p>
+        <p className="text-sm font-bold text-[#9F1239]">{overviewError}</p>
         <div className="mt-5 flex items-center justify-center gap-3">
           <button
             onClick={onRetryOverview}
@@ -295,7 +295,7 @@ export function RepoDetailView({
           </button>
           <button
             onClick={onBack}
-            className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+            className="nb-btn bg-white px-4 py-2 text-xs font-bold text-[#111111]"
           >
             Back to overview
           </button>
@@ -314,7 +314,7 @@ export function RepoDetailView({
           <div>
             <button
               onClick={onBack}
-              className="nb-btn inline-flex items-center gap-1.5 bg-white px-2.5 py-1 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8]"
+              className="nb-btn inline-flex items-center gap-1.5 bg-white px-2.5 py-1 text-xs font-bold text-[#111111]"
             >
               <ArrowLeft className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
               <span>All repos</span>
@@ -327,11 +327,11 @@ export function RepoDetailView({
                 src={overview.avatarUrl}
                 alt={overview.owner}
                 referrerPolicy="no-referrer"
-                className="h-9 w-9 object-cover border-2 border-[#111111] shadow-[2px_2px_0px_0px_#111111] dark:border-[#EAE4D7] dark:shadow-[2px_2px_0px_0px_#EAE4D7] shrink-0"
+                className="h-9 w-9 object-cover border-2 border-[#111111] shadow-[2px_2px_0px_0px_#111111] shrink-0"
               />
             )}
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#111111] dark:text-[#F4F0E8]">
-              <span className="font-medium text-[#525252] dark:text-[#A3A3A3]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#111111]">
+              <span className="font-medium text-[#525252]">
                 {overview.owner}/
               </span>
               {overview.repo}
@@ -340,13 +340,13 @@ export function RepoDetailView({
           </div>
 
           {overview.description && (
-            <p className="max-w-3xl text-sm font-medium text-[#525252] dark:text-[#A3A3A3]">
+            <p className="max-w-3xl text-sm font-medium text-[#525252]">
               {overview.description}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold text-[#525252] dark:text-[#A3A3A3] tabular-nums">
-            <span className="font-mono text-[#111111] dark:text-[#F4F0E8]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold text-[#525252] tabular-nums">
+            <span className="font-mono text-[#111111]">
               {overview.defaultBranch}
             </span>
             {overview.language && (
@@ -381,7 +381,7 @@ export function RepoDetailView({
             href={ghHref}
             target="_blank"
             rel="noreferrer"
-            className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] dark:bg-[#1A1A1A] dark:text-[#F4F0E8] whitespace-nowrap"
+            className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] whitespace-nowrap"
           >
             <span>Open on GitHub</span>
             <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
@@ -391,7 +391,7 @@ export function RepoDetailView({
               onRemoveRepo(overview.fullName);
               onBack();
             }}
-            className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#9F1239] hover:bg-[#FFE4E6] dark:bg-[#1A1A1A] dark:text-[#FDA4AF] dark:hover:bg-[#2A1215] whitespace-nowrap"
+            className="nb-btn inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold text-[#9F1239] hover:bg-[#FFE4E6] whitespace-nowrap"
             title="Remove from watchlist"
           >
             <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
@@ -403,7 +403,7 @@ export function RepoDetailView({
       {/* Neo-brutalist tab bar */}
       <div className="overflow-x-auto pb-1">
         <nav
-          className="inline-flex border-2 border-[#111111] bg-white shadow-[3px_3px_0px_0px_#111111] dark:border-[#EAE4D7] dark:bg-[#1A1A1A] dark:shadow-[3px_3px_0px_0px_#EAE4D7]"
+          className="inline-flex border-2 border-[#111111] bg-white shadow-[3px_3px_0px_0px_#111111]"
           aria-label="Repository sections"
         >
           {tabs.map((t, idx) => {
@@ -413,11 +413,11 @@ export function RepoDetailView({
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
-                  idx > 0 ? 'border-l-2 border-[#111111] dark:border-[#EAE4D7]' : ''
+                  idx > 0 ? 'border-l-2 border-[#111111]' : ''
                 } ${
                   active
                     ? 'bg-[#D8FF3E] text-[#111111]'
-                    : 'text-[#111111] hover:bg-[#F4F0E6] dark:text-[#F4F0E8] dark:hover:bg-[#262626]'
+                    : 'text-[#111111] hover:bg-[#F4F0E6]'
                 }`}
               >
                 <span>{t.label}</span>

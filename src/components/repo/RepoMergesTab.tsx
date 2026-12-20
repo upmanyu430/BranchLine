@@ -58,7 +58,7 @@ export function RepoMergesTab({
 
   if (error && !data) {
     return (
-      <div className="border-2 border-[#111111] bg-[#FFE4E6] p-6 text-sm font-bold text-[#9F1239] shadow-[4px_4px_0px_0px_#111111] dark:border-[#FB7185] dark:bg-[#2A1215] dark:text-[#FDA4AF]">
+      <div className="border-2 border-[#111111] bg-[#FFE4E6] p-6 text-sm font-bold text-[#9F1239] shadow-[4px_4px_0px_0px_#111111]">
         <p>{error}</p>
         <button
           onClick={onRetry}
@@ -82,7 +82,7 @@ export function RepoMergesTab({
   return (
     <div className="space-y-6">
       {/* Summary KPI strip */}
-      <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111] dark:divide-[#EAE4D7]">
+      <section className="nb-surface grid grid-cols-2 lg:grid-cols-4 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#111111]">
         <div className="p-4 sm:p-5 bg-[#D8FF3E] text-[#111111]">
           <p className="text-xs font-bold text-[#111111]/75">
             {data.summary.totalMergedExact !== null ? 'Total merged PRs' : 'Recent merged PRs'}
@@ -96,33 +96,33 @@ export function RepoMergesTab({
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">Open PRs</p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="text-xs font-bold text-[#525252]">Open PRs</p>
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {formatNumber(data.summary.open)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+          <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
             {formatNumber(data.summary.closedRecent)} closed unmerged
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">Merge rate</p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="text-xs font-bold text-[#525252]">Merge rate</p>
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {data.summary.mergeRatePercent !== null ? `${data.summary.mergeRatePercent}%` : '—'}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+          <p className="mt-1 text-xs font-medium text-[#525252]">
             Of closed pull requests
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-xs font-bold text-[#525252] dark:text-[#A3A3A3]">
+          <p className="text-xs font-bold text-[#525252]">
             Median time to merge
           </p>
-          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8]">
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-[#111111]">
             {formatHours(data.summary.medianTimeToMergeHours)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#525252] dark:text-[#A3A3A3] tabular-nums">
+          <p className="mt-1 text-xs font-medium text-[#525252] tabular-nums">
             Avg {formatHours(data.summary.avgTimeToMergeHours)}
           </p>
         </div>
@@ -132,20 +132,20 @@ export function RepoMergesTab({
       <div className="nb-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-[#111111] dark:text-[#F4F0E8]">
+            <h2 className="text-base font-extrabold tracking-tight text-[#111111]">
               Merge velocity
             </h2>
-            <p className="text-xs font-medium text-[#525252] dark:text-[#A3A3A3]">
+            <p className="text-xs font-medium text-[#525252]">
               Pull requests merged vs opened across the past 10 weeks (from latest 100 PRs)
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs font-bold text-[#111111] dark:text-[#F4F0E8]">
+          <div className="flex items-center gap-4 text-xs font-bold text-[#111111]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 border border-[#111111] bg-[#16A34A] dark:border-[#EAE4D7]" aria-hidden="true" />
+              <span className="h-3 w-3 border border-[#111111] bg-[#16A34A]" aria-hidden="true" />
               Merged
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 border border-[#111111] bg-[#2563EB] dark:border-[#EAE4D7]" aria-hidden="true" />
+              <span className="h-3 w-3 border border-[#111111] bg-[#2563EB]" aria-hidden="true" />
               Opened
             </span>
           </div>
@@ -183,10 +183,10 @@ export function RepoMergesTab({
                   return (
                     <div className="nb-tooltip px-3 py-2 text-xs font-bold">
                       <p className="opacity-70">Week of {pt.label}</p>
-                      <p className="mt-1 font-mono tabular-nums text-[#15803D] dark:text-[#4ADE80]">
+                      <p className="mt-1 font-mono tabular-nums text-[#15803D]">
                         {pt.merged} merged
                       </p>
-                      <p className="font-mono tabular-nums text-[#2563EB] dark:text-[#60A5FA]">
+                      <p className="font-mono tabular-nums text-[#2563EB]">
                         {pt.opened} opened
                       </p>
                     </div>
@@ -203,17 +203,17 @@ export function RepoMergesTab({
       {/* Filters & PR ledger */}
       <div className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111] dark:border-[#EAE4D7] dark:bg-[#1A1A1A] dark:shadow-[2px_2px_0px_0px_#EAE4D7]">
+          <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
             {filterButtons.map((opt, idx) => (
               <button
                 key={opt.id}
                 onClick={() => setFilter(opt.id)}
                 className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap tabular-nums ${
-                  idx > 0 ? 'border-l-2 border-[#111111] dark:border-[#EAE4D7]' : ''
+                  idx > 0 ? 'border-l-2 border-[#111111]' : ''
                 } ${
                   filter === opt.id
-                    ? 'bg-[#111111] text-[#D8FF3E] dark:bg-[#D8FF3E] dark:text-[#111111]'
-                    : 'text-[#111111] hover:bg-[#F4F0E6] dark:text-[#F4F0E8] dark:hover:bg-[#262626]'
+                    ? 'bg-[#111111] text-[#D8FF3E]'
+                    : 'text-[#111111] hover:bg-[#F4F0E6]'
                 }`}
               >
                 {opt.label} <span className="opacity-70">{opt.count}</span>
@@ -223,7 +223,7 @@ export function RepoMergesTab({
 
           <div className="relative w-full sm:w-64">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] dark:text-[#A3A3A3] stroke-[2.5]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
               aria-hidden="true"
             />
             <input
@@ -240,7 +240,7 @@ export function RepoMergesTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b-2 border-[#111111] bg-[#F4F0E6] text-xs font-extrabold text-[#111111] dark:border-[#EAE4D7] dark:bg-[#141414] dark:text-[#F4F0E8]">
+                <tr className="border-b-2 border-[#111111] bg-[#F4F0E6] text-xs font-extrabold text-[#111111]">
                   <th className="py-3.5 pl-4 pr-3 whitespace-nowrap">State</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Pull request</th>
                   <th className="hidden lg:table-cell py-3.5 px-3 whitespace-nowrap">Branches</th>
@@ -251,10 +251,10 @@ export function RepoMergesTab({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-[#111111]/20 dark:divide-[#EAE4D7]/20 text-xs">
+              <tbody className="divide-y-2 divide-[#111111]/20 text-xs">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center font-medium text-[#525252] dark:text-[#A3A3A3]">
+                    <td colSpan={6} className="py-10 px-4 text-center font-medium text-[#525252]">
                       No pull requests match your filter.
                     </td>
                   </tr>
@@ -262,20 +262,20 @@ export function RepoMergesTab({
                   filtered.map((pr) => {
                     const href = safeUrl(pr.url);
                     return (
-                      <tr key={pr.id} className="hover:bg-[#FAF7EE] dark:hover:bg-[#222222]">
+                      <tr key={pr.id} className="hover:bg-[#FAF7EE]">
                         <td className="py-3 pl-4 pr-3 whitespace-nowrap">
                           {pr.state === 'merged' ? (
-                            <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D] dark:text-[#4ADE80]">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D]">
                               <GitMerge className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
                               Merged
                             </span>
                           ) : pr.state === 'open' ? (
-                            <span className="inline-flex items-center gap-1.5 font-bold text-[#2563EB] dark:text-[#60A5FA]">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#2563EB]">
                               <GitPullRequest className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
                               {pr.draft ? 'Draft' : 'Open'}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 font-bold text-[#525252] dark:text-[#A3A3A3]">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#525252]">
                               <GitPullRequestClosed className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
                               Closed
                             </span>
@@ -283,7 +283,7 @@ export function RepoMergesTab({
                         </td>
                         <td className="py-3 px-3 max-w-[380px]">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-mono font-bold text-[#525252] dark:text-[#A3A3A3] shrink-0">
+                            <span className="font-mono font-bold text-[#525252] shrink-0">
                               #{pr.number}
                             </span>
                             {href ? (
@@ -291,28 +291,28 @@ export function RepoMergesTab({
                                 href={href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="truncate font-bold text-[#111111] hover:underline dark:text-[#F4F0E8]"
+                                className="truncate font-bold text-[#111111] hover:underline"
                               >
                                 {pr.title}
                               </a>
                             ) : (
-                              <span className="truncate font-bold text-[#111111] dark:text-[#F4F0E8]">
+                              <span className="truncate font-bold text-[#111111]">
                                 {pr.title}
                               </span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-[11px] text-[#525252] dark:text-[#A3A3A3] truncate">
+                          <p className="mt-0.5 text-[11px] text-[#525252] truncate">
                             {pr.authorLogin || 'unknown'}
                             {pr.labels.length > 0 && ` · ${pr.labels.join(', ')}`}
                           </p>
                         </td>
-                        <td className="hidden lg:table-cell py-3 px-3 font-mono text-[11px] font-medium text-[#525252] dark:text-[#A3A3A3] whitespace-nowrap max-w-[240px] truncate">
+                        <td className="hidden lg:table-cell py-3 px-3 font-mono text-[11px] font-medium text-[#525252] whitespace-nowrap max-w-[240px] truncate">
                           {pr.headRef} → {pr.baseRef}
                         </td>
-                        <td className="py-3 px-3 text-right font-mono font-bold tabular-nums text-[#111111] dark:text-[#F4F0E8] whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-mono font-bold tabular-nums text-[#111111] whitespace-nowrap">
                           {pr.state === 'merged' ? formatHours(pr.timeToMergeHours) : '—'}
                         </td>
-                        <td className="py-3 px-3 text-right font-mono tabular-nums text-[#525252] dark:text-[#A3A3A3] whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-mono tabular-nums text-[#525252] whitespace-nowrap">
                           {formatRelativeTime(pr.mergedAt || pr.updatedAt || pr.createdAt)}
                         </td>
                         <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
@@ -321,7 +321,7 @@ export function RepoMergesTab({
                               href={href}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111] dark:text-[#A3A3A3] dark:hover:border-[#EAE4D7] dark:hover:bg-[#141414] dark:hover:text-[#F4F0E8]"
+                              className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
                               aria-label={`Open PR #${pr.number}`}
                             >
                               <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
