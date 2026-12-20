@@ -4,6 +4,7 @@ import {
   GitBranch,
   GitPullRequest,
   Lock,
+  Pin,
   Search,
 } from 'lucide-react';
 import type { WorktreesResponse } from '../../types/github';
@@ -15,12 +16,16 @@ export function RepoWorktreesTab({
   data,
   loading,
   error,
+  pinnedBranches,
+  onTogglePinnedBranch,
   onRetry,
   onInspectBranchCommits,
 }: {
   data: WorktreesResponse | null;
   loading: boolean;
   error: string | null;
+  pinnedBranches: string[];
+  onTogglePinnedBranch: (branch: string) => void;
   onRetry: () => void;
   onInspectBranchCommits: (branch: string) => void;
 }) {
@@ -268,6 +273,29 @@ export function RepoWorktreesTab({
 
                       <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
+                          {wt.kind !== 'fork-pr' && !wt.isDefault && (
+                            <button
+                              type="button"
+                              onClick={() => onTogglePinnedBranch(wt.name)}
+                              className={`border-2 p-1 ${
+                                pinnedBranches.includes(wt.name)
+                                  ? 'border-[#111111] bg-[#FFD43B] text-[#111111]'
+                                  : 'border-transparent text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]'
+                              }`}
+                              title={
+                                pinnedBranches.includes(wt.name)
+                                  ? 'Unpin branch from Builds filter'
+                                  : 'Pin branch to Builds filter'
+                              }
+                              aria-label={
+                                pinnedBranches.includes(wt.name)
+                                  ? `Unpin ${wt.name}`
+                                  : `Pin ${wt.name}`
+                              }
+                            >
+                              <Pin className="h-3.5 w-3.5 stroke-[2.5]" />
+                            </button>
+                          )}
                           {wt.kind !== 'fork-pr' && (
                             <button
                               onClick={() => onInspectBranchCommits(wt.name)}

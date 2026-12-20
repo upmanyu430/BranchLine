@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -9,30 +9,61 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  ChevronDown,
   ExternalLink,
   GitMerge,
   GitPullRequest,
   GitPullRequestClosed,
+  Loader2,
   Search,
 } from 'lucide-react';
-import type { MergesResponse } from '../../types/github';
+import type { MergesResponse, PrDetailsResponse, RateLimitInfo } from '../../types/github';
+import { fetchPrDetails } from '../../lib/githubApi';
 import { formatHours, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
 
 type PrFilter = 'all' | 'merged' | 'open' | 'closed';
 
 export function RepoMergesTab({
+  owner,
+  repo,
   data,
   loading,
   error,
+  onRateLimitUpdate,
   onRetry,
 }: {
+  owner: string;
+  repo: string;
   data: MergesResponse | null;
   loading: boolean;
   error: string | null;
+  onRateLimitUpdate: (rl: RateLimitInfo) => void;
   onRetry: () => void;
 }) {
   const [filter, setFilter] = useState<PrFilter>('all');
   const [query, setQuery] = useState('');
+  const [expandedPr, setExpandedPr] = useState<number | null>(null);
+  const [prDetailsMap, setPrDetailsMap] = useState<Record<number, PrDetailsResponse>>({});
+  const [prDetailsLoading, setPrDetailsLoading] = useState<number | null>(null);
+
+  async function togglePrDetails(prNumber: number) {
+    if (expandedPr === prNumber) {
+      setExpandedPr(null);
+      return;
+    }
+    setExpandedPr(prNumber);
+    if (prDetailsMap[prNumber]) return;
+    setPrDetailsLoading(prNumber);
+    try {
+      const details = await fetchPrDetails(owner, repo, prNumber);
+      setPrDetailsMap((prev) => ({ ...prev, [prNumber]: details }));
+      onRateLimitUpdate(details.rateLimit);
+    } catch {
+      // keep row expandable silently
+    } finally {
+      setPrDetailsLoading((cur) => (cur === prNumber ? null : cur));
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -261,8 +292,11 @@ export function RepoMergesTab({
                 ) : (
                   filtered.map((pr) => {
                     const href = safeUrl(pr.url);
+                    const isExpanded = expandedPr === pr.number;
+                    const details = prDetailsMap[pr.number];
                     return (
-                      <tr key={pr.id} className="hover:bg-[#FAF7EE]">
+                      <Fragment key={pr.id}>
+                      <tr className="hover:bg-[#FAF7EE]">
                         <td className="py-3 pl-4 pr-3 whitespace-nowrap">
                           {pr.state === 'merged' ? (
                             <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D]">
@@ -316,19 +350,93 @@ export function RepoMergesTab({
                           {formatRelativeTime(pr.mergedAt || pr.updatedAt || pr.createdAt)}
                         </td>
                         <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
-                          {href && (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
-                              aria-label={`Open PR #${pr.number}`}
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void togglePrDetails(pr.number)}
+                              className={`border-2 p-1 text-[#111111] ${
+                                isExpanded
+                                  ? 'border-[#111111] bg-[#D8FF3E]'
+                                  : 'border-transparent hover:border-[#111111] hover:bg-white'
+                              }`}
+                              title="Toggle review and diff details"
+                              aria-label={`Toggle details for PR #${pr.number}`}
                             >
-                              <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </a>
-                          )}
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 stroke-[2.5] transition-transform ${
+                                  isExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                            {href && (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                                aria-label={`Open PR #${pr.number}`}
+                              >
+                                <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
+                              </a>
+                            )}
+                          </div>
                         </td>
                       </tr>
+                      {isExpanded && (
+                        <tr className="bg-[#FAF7EE]">
+                          <td colSpan={6} className="px-4 py-3">
+                            {prDetailsLoading === pr.number ? (
+                              <span className="inline-flex items-center gap-2 text-xs font-bold text-[#525252]">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin stroke-[2.5]" />
+                                Loading review &amp; diff stats…
+                              </span>
+                            ) : details ? (
+                              <div className="flex flex-wrap items-center gap-3 text-xs">
+                                <span
+                                  className={`border-2 border-[#111111] px-2 py-0.5 font-bold ${
+                                    details.reviewState === 'approved'
+                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      : details.reviewState === 'changes_requested'
+                                        ? 'bg-[#FFE4E6] text-[#9F1239]'
+                                        : details.reviewState === 'pending'
+                                          ? 'bg-[#FFFBEB] text-[#B45309]'
+                                          : 'bg-white text-[#525252]'
+                                  }`}
+                                >
+                                  {details.reviewState === 'approved'
+                                    ? 'Approved'
+                                    : details.reviewState === 'changes_requested'
+                                      ? 'Changes requested'
+                                      : details.reviewState === 'pending'
+                                        ? 'Review pending'
+                                        : 'No reviews'}
+                                </span>
+                                <span className="font-mono font-bold tabular-nums">
+                                  <span className="text-[#15803D]">+{details.additions}</span>
+                                  <span className="mx-1 text-[#737373]">/</span>
+                                  <span className="text-[#9F1239]">-{details.deletions}</span>
+                                </span>
+                                <span className="font-bold text-[#525252] tabular-nums">
+                                  {details.changedFiles} files
+                                </span>
+                                <span className="font-bold text-[#525252] tabular-nums">
+                                  {details.comments} comments
+                                </span>
+                                {details.reviewers.length > 0 && (
+                                  <span className="text-[#525252]">
+                                    Reviewers: <span className="font-mono font-bold text-[#111111]">{details.reviewers.slice(0, 4).join(', ')}</span>
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs font-medium text-[#525252]">
+                                Review details unavailable.
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })
                 )}

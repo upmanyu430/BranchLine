@@ -43,11 +43,13 @@ export function RepoOverviewTab({
           onClick={() => onNavigateTab('builds')}
           className="p-4 sm:p-5 text-left bg-[#D8FF3E] text-[#111111] hover:bg-[#CEF52C] transition-colors"
         >
-          <p className="text-xs font-bold text-[#111111]/75">Latest build</p>
+          <p className="text-xs font-bold text-[#111111]/80">Latest build</p>
           <div className="mt-2">
-            <BuildStatusIndicator state={overview.buildState} useShortLabel />
+            <span className="inline-flex border-2 border-[#111111] bg-white px-2 py-0.5 shadow-[2px_2px_0px_0px_#111111]">
+              <BuildStatusIndicator state={overview.buildState} useShortLabel />
+            </span>
           </div>
-          <p className="mt-1.5 text-xs font-bold text-[#111111]/80 tabular-nums">
+          <p className="mt-2 text-xs font-bold text-[#111111] tabular-nums">
             {overview.recentPassRate !== null
               ? `${overview.recentPassRate}% pass rate`
               : `${overview.totalWorkflowRuns} workflow runs`}
@@ -306,6 +308,53 @@ export function RepoOverviewTab({
           </div>
         </div>
       </div>
+
+      {/* Daily Commit Activity Heatmap */}
+      {insights?.heatmap && insights.heatmap.length > 0 && (
+        <div className="nb-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className="text-base font-extrabold tracking-tight text-[#111111]">
+                Daily commit heatmap
+              </h2>
+              <p className="text-xs font-medium text-[#525252]">
+                Last 26 weeks of daily commit activity on {overview.defaultBranch}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#525252]">
+              <span>Less</span>
+              <span className="h-3 w-3 border border-[#111111] bg-[#F4F0E6]" aria-hidden="true" />
+              <span className="h-3 w-3 border border-[#111111] bg-[#D8FF3E]" aria-hidden="true" />
+              <span className="h-3 w-3 border border-[#111111] bg-[#84CC16]" aria-hidden="true" />
+              <span className="h-3 w-3 border border-[#111111] bg-[#2563EB]" aria-hidden="true" />
+              <span>More</span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto pb-1">
+            <div className="inline-grid grid-flow-col grid-rows-7 gap-1">
+              {insights.heatmap.map((day) => {
+                const bg =
+                  day.count === 0
+                    ? '#F4F0E6'
+                    : day.count <= 2
+                      ? '#D8FF3E'
+                      : day.count <= 5
+                        ? '#84CC16'
+                        : '#2563EB';
+                return (
+                  <div
+                    key={day.date}
+                    title={`${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}`}
+                    className="h-3 w-3 border border-[#111111]/40"
+                    style={{ backgroundColor: bg }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bottom row: Language breakdown + Contributors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

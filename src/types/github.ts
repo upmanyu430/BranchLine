@@ -13,6 +13,62 @@ export interface WatchedRepo {
   fullName: string;
   addedAt: number;
   pinned?: boolean;
+  group?: string;
+  order?: number;
+  pinnedBranches?: string[];
+}
+
+export interface AppSettings {
+  autoRefreshSec: 0 | 60 | 300 | 900;
+  notificationsEnabled: boolean;
+  rememberToken: boolean;
+}
+
+export interface BranchesResponse {
+  defaultBranch: string;
+  branches: string[];
+  capped: boolean;
+  rateLimit: RateLimitInfo;
+}
+
+export interface BuildJobStep {
+  number: number;
+  name: string;
+  status: string;
+  conclusion: string | null;
+}
+
+export interface BuildJob {
+  id: number;
+  name: string;
+  status: string;
+  conclusion: string | null;
+  buildState: BuildState;
+  durationSec: number | null;
+  url: string | null;
+  steps: BuildJobStep[];
+}
+
+export interface BuildJobsResponse {
+  runId: number;
+  jobs: BuildJob[];
+  rateLimit: RateLimitInfo;
+}
+
+export interface PrDetailsResponse {
+  number: number;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  comments: number;
+  reviewState: 'approved' | 'changes_requested' | 'pending' | 'none';
+  reviewers: string[];
+  rateLimit: RateLimitInfo;
+}
+
+export interface HeatmapDay {
+  date: string;
+  count: number;
 }
 
 export interface BuildRun {
@@ -129,6 +185,7 @@ export interface BuildsResponse {
     id: number;
     tagName: string;
     name: string;
+    body?: string | null;
     prerelease: boolean;
     draft: boolean;
     publishedAt: string | null;
@@ -252,6 +309,7 @@ export interface InsightsResponse {
     label: string;
     commits: number;
   }>;
+  heatmap?: HeatmapDay[];
   contributors: Array<{
     login: string;
     avatarUrl: string | null;

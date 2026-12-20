@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import {
+  AlertTriangle,
   GitBranch,
+  GripVertical,
   LayoutGrid,
   Pin,
   Plus,
+  Settings,
   X,
 } from 'lucide-react';
 import type { RateLimitInfo, RepoOverview, WatchedRepo } from '../types/github';
@@ -12,11 +16,16 @@ import { BuildStatusIndicator } from './BuildStatusIndicator';
 interface SidebarProps {
   watchlist: WatchedRepo[];
   overviews: Record<string, RepoOverview>;
+  activeView: 'overview' | 'attention' | 'repo';
   selectedRepo: string | null;
+  attentionCount: number;
   onSelectOverview: () => void;
+  onSelectAttention: () => void;
   onSelectRepo: (owner: string, repo: string) => void;
   onOpenAddModal: () => void;
+  onOpenSettings: () => void;
   onTogglePin: (fullName: string) => void;
+  onReorderRepos: (sourceFullName: string, targetFullName: string) => void;
   rateLimit: RateLimitInfo | null;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -25,20 +34,131 @@ interface SidebarProps {
 export function Sidebar({
   watchlist,
   overviews,
+  activeView,
   selectedRepo,
+  attentionCount,
   onSelectOverview,
+  onSelectAttention,
   onSelectRepo,
   onOpenAddModal,
+  onOpenSettings,
   onTogglePin,
+  onReorderRepos,
   rateLimit,
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  const [draggingName, setDraggingName] = useState<string | null>(null);
+  const [dragOverName, setDragOverName] = useState<string | null>(null);
+
   const isLowQuota = rateLimit !== null && rateLimit.remaining <= 10;
   const resetText =
     rateLimit?.resetAt && rateLimit.resetAt > Date.now()
       ? `Resets ${formatResetTime(rateLimit.resetAt)}`
       : null;
+
+  const groupedSections = (() => {
+    const map = new Map<string, WatchedRepo[]>();
+    for (const item of watchlist) {
+      const key = item.group || '';
+      const arr = map.get(key) || [];
+      arr.push(item);
+      map.set(key, arr);
+    }
+    const entries = Array.from(map.entries());
+    entries.sort(([a], [b]) => {
+      if (!a && b) return 1;
+      if (a && !b) return -1;
+      return a.localeCompare(b);
+    });
+    return entries;
+  })();
+
+  const hasGroups = groupedSections.some(([name]) => Boolean(name));
+
+  function renderRepoItem(item: WatchedRepo) {
+    const key = item.fullName.toLowerCase();
+    const overview = overviews[key];
+    const isActive = activeView === 'repo' && selectedRepo?.toLowerCase() === key;
+    const isDropTarget = dragOverName === item.fullName && draggingName !== item.fullName;
+
+    return (
+      <li
+        key={item.fullName}
+        draggable
+        onDragStart={(e) => {
+          setDraggingName(item.fullName);
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', item.fullName);
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (dragOverName !== item.fullName) setDragOverName(item.fullName);
+        }}
+        onDragLeave={() => {
+          if (dragOverName === item.fullName) setDragOverName(null);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const source = e.dataTransfer.getData('text/plain') || draggingName;
+          if (source && source !== item.fullName) {
+            onReorderRepos(source, item.fullName);
+          }
+          setDraggingName(null);
+          setDragOverName(null);
+        }}
+        onDragEnd={() => {
+          setDraggingName(null);
+          setDragOverName(null);
+        }}
+        className={`group flex items-center gap-1 transition-all ${
+          isDropTarget ? 'border-t-2 border-[#2563EB] pt-1' : ''
+        } ${draggingName === item.fullName ? 'opacity-50' : ''}`}
+      >
+        <span
+          className="cursor-grab text-[#A3A3A3] opacity-0 group-hover:opacity-100 hover:text-[#111111] shrink-0"
+          title="Drag to reorder"
+          aria-hidden="true"
+        >
+          <GripVertical className="h-3.5 w-3.5 stroke-[2.5]" />
+        </span>
+        <button
+          onClick={() => {
+            onSelectRepo(item.owner, item.repo);
+            onCloseMobile();
+          }}
+          className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-2 py-2 text-left text-xs font-bold transition-colors ${
+            isActive
+              ? 'nb-btn bg-[#D8FF3E] text-[#111111]'
+              : 'border-2 border-transparent text-[#262626] hover:border-[#111111] hover:bg-white'
+          }`}
+        >
+          <span className="truncate font-mono">
+            <span className={isActive ? 'opacity-70 font-normal' : 'text-[#737373] font-normal'}>
+              {item.owner}/
+            </span>
+            <span>{item.repo}</span>
+          </span>
+          <span className="shrink-0 flex items-center">
+            {overview ? <BuildStatusIndicator state={overview.buildState} compact /> : null}
+          </span>
+        </button>
+        <button
+          onClick={() => onTogglePin(item.fullName)}
+          className={`p-1.5 transition-opacity shrink-0 border-2 ${
+            item.pinned
+              ? 'border-[#111111] bg-[#FFD43B] text-[#111111] opacity-100'
+              : 'border-transparent text-[#737373] opacity-0 group-hover:opacity-100 hover:border-[#111111] hover:text-[#111111]'
+          }`}
+          title={item.pinned ? 'Unpin repository' : 'Pin repository'}
+          aria-label={item.pinned ? `Unpin ${item.fullName}` : `Pin ${item.fullName}`}
+        >
+          <Pin className="h-3 w-3 stroke-[2.5]" />
+        </button>
+      </li>
+    );
+  }
 
   const content = (
     <div className="flex h-full flex-col bg-[#FFFDF8] border-r-2 border-[#111111]">
@@ -69,14 +189,14 @@ export function Sidebar({
 
       {/* Primary navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6" aria-label="Workspace navigation">
-        <div>
+        <div className="space-y-1.5">
           <button
             onClick={() => {
               onSelectOverview();
               onCloseMobile();
             }}
             className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-bold transition-colors ${
-              selectedRepo === null
+              activeView === 'overview'
                 ? 'nb-btn bg-[#D8FF3E] text-[#111111]'
                 : 'border-2 border-transparent text-[#262626] hover:border-[#111111] hover:bg-white'
             }`}
@@ -89,13 +209,42 @@ export function Sidebar({
               {watchlist.length}
             </span>
           </button>
+
+          <button
+            onClick={() => {
+              onSelectAttention();
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-bold transition-colors ${
+              activeView === 'attention'
+                ? 'nb-btn bg-[#FFE4E6] text-[#111111]'
+                : 'border-2 border-transparent text-[#262626] hover:border-[#111111] hover:bg-white'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 whitespace-nowrap">
+              <AlertTriangle
+                className={`h-4 w-4 shrink-0 stroke-[2.5] ${
+                  attentionCount > 0 ? 'text-[#9F1239]' : ''
+                }`}
+                aria-hidden="true"
+              />
+              <span>Needs attention</span>
+            </span>
+            <span
+              className={`font-mono text-xs font-bold tabular-nums ${
+                attentionCount > 0
+                  ? 'border border-[#111111] bg-[#FFE4E6] px-1.5 py-0.5 text-[#9F1239]'
+                  : ''
+              }`}
+            >
+              {attentionCount}
+            </span>
+          </button>
         </div>
 
         <div>
           <div className="flex items-center justify-between px-2 mb-2.5">
-            <span className="text-xs font-bold text-[#525252]">
-              Repositories
-            </span>
+            <span className="text-xs font-bold text-[#525252]">Repositories</span>
             <button
               onClick={onOpenAddModal}
               className="nb-btn bg-white text-[#111111] p-1"
@@ -107,66 +256,44 @@ export function Sidebar({
           </div>
 
           {watchlist.length === 0 ? (
-            <p className="px-2 py-2 text-xs text-[#525252]">
-              No repositories tracked yet.
-            </p>
+            <p className="px-2 py-2 text-xs text-[#525252]">No repositories tracked yet.</p>
+          ) : hasGroups ? (
+            <div className="space-y-4">
+              {groupedSections.map(([groupName, items]) => (
+                <div key={groupName || 'ungrouped'}>
+                  <p className="px-2 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#737373]">
+                    {groupName || 'Other'}
+                  </p>
+                  <ul className="space-y-1">{items.map(renderRepoItem)}</ul>
+                </div>
+              ))}
+            </div>
           ) : (
-            <ul className="space-y-1.5">
-              {watchlist.map((item) => {
-                const key = item.fullName.toLowerCase();
-                const overview = overviews[key];
-                const isActive = selectedRepo?.toLowerCase() === key;
-                return (
-                  <li key={item.fullName} className="group flex items-center gap-1">
-                    <button
-                      onClick={() => {
-                        onSelectRepo(item.owner, item.repo);
-                        onCloseMobile();
-                      }}
-                      className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-2 text-left text-xs font-bold transition-colors ${
-                        isActive
-                          ? 'nb-btn bg-[#D8FF3E] text-[#111111]'
-                          : 'border-2 border-transparent text-[#262626] hover:border-[#111111] hover:bg-white'
-                      }`}
-                    >
-                      <span className="truncate font-mono">
-                        <span className={isActive ? 'opacity-70 font-normal' : 'text-[#737373] font-normal'}>
-                          {item.owner}/
-                        </span>
-                        <span>{item.repo}</span>
-                      </span>
-                      <span className="shrink-0 flex items-center">
-                        {overview ? (
-                          <BuildStatusIndicator state={overview.buildState} compact />
-                        ) : null}
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => onTogglePin(item.fullName)}
-                      className={`p-1.5 transition-opacity shrink-0 border-2 ${
-                        item.pinned
-                          ? 'border-[#111111] bg-[#FFD43B] text-[#111111] opacity-100'
-                          : 'border-transparent text-[#737373] opacity-0 group-hover:opacity-100 hover:border-[#111111] hover:text-[#111111]'
-                      }`}
-                      title={item.pinned ? 'Unpin repository' : 'Pin repository'}
-                      aria-label={item.pinned ? `Unpin ${item.fullName}` : `Pin ${item.fullName}`}
-                    >
-                      <Pin className="h-3 w-3 stroke-[2.5]" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <ul className="space-y-1">{watchlist.map(renderRepoItem)}</ul>
           )}
         </div>
       </nav>
 
-      {/* Footer controls: API quota summary */}
-      {rateLimit && (
-        <div className="border-t-2 border-[#111111] p-3.5 shrink-0 bg-[#F4F0E6]">
+      {/* Footer controls: Settings + API quota summary */}
+      <div className="border-t-2 border-[#111111] p-3.5 space-y-3 shrink-0 bg-[#F4F0E6]">
+        <button
+          onClick={() => {
+            onOpenSettings();
+            onCloseMobile();
+          }}
+          className="nb-btn w-full flex items-center justify-between bg-white px-3 py-2 text-xs font-bold text-[#111111]"
+        >
+          <span className="flex items-center gap-2 whitespace-nowrap">
+            <Settings className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+            <span>Settings</span>
+          </span>
+          <span className="font-mono text-[10px] opacity-65">Backup &amp; Alerts</span>
+        </button>
+
+        {rateLimit && (
           <div className="px-1 text-xs">
             <div className="flex items-center justify-between font-bold text-[#111111]">
-              <span>Public API quota</span>
+              <span>API quota</span>
               <span
                 className={`font-mono tabular-nums ${
                   isLowQuota ? 'text-[#B45309]' : ''
@@ -193,8 +320,8 @@ export function Sidebar({
                   : 'No GitHub token needed'}
             </p>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 

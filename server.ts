@@ -4,6 +4,8 @@ import type { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
 import https from 'node:https';
+import crypto from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -127,14 +129,27 @@ function parseLinkLastPage(linkHeader: string | null): number | null {
   return null;
 }
 
-function buildHeaders(): Record<string, string> {
+const tokenContext = new AsyncLocalStorage<string | null>();
+
+function getEffectiveToken(): string {
+  const override = tokenContext.getStore();
+  if (override) return override;
+  return GITHUB_TOKEN;
+}
+
+function getTokenCacheScope(token: string): string {
+  if (!token) return 'anon';
+  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 10);
+}
+
+function buildHeaders(token: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
     'User-Agent': 'Branchline-Dashboard/1.0',
   };
-  if (GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
   return headers;
 }
@@ -193,7 +208,8 @@ async function ghFetch<T>(
     };
   }
 
-  const cacheKey = `${options.captureLink ? 'LINK:' : ''}${fullUrl.toString()}`;
+  const token = getEffectiveToken();
+  const cacheKey = `${getTokenCacheScope(token)}:${options.captureLink ? 'LINK:' : ''}${fullUrl.toString()}`;
   const now = Date.now();
   const cached = cache.get(cacheKey);
 
@@ -238,7 +254,7 @@ async function ghFetch<T>(
 
   const task = (async (): Promise<GhFetchResult<unknown>> => {
     try {
-      const resp = await githubHttpsGet(fullUrl.toString(), buildHeaders(), 12_000);
+      const resp = await githubHttpsGet(fullUrl.toString(), buildHeaders(token), 12_000);
       updateRateLimit(resp.headers);
 
       if (resp.status === 202) {
@@ -452,11 +468,25 @@ app.use(express.json({ limit: '100kb' }));
 // Guarded API router
 const api = express.Router();
 
+// Bind optional per-request X-GitHub-Token header into AsyncLocalStorage (never logged or persisted)
+api.use((req, _res, next) => {
+  const raw = req.get('x-github-token');
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  const valid =
+    trimmed.length > 0 && trimmed.length <= 256 && /^[\x21-\x7E]+$/.test(trimmed)
+      ? trimmed
+      : null;
+  tokenContext.run(valid, next);
+});
+
 api.get('/status', (_req, res) => {
+  const override = tokenContext.getStore();
+  const effective = getEffectiveToken();
   res.json({
     rateLimit: { ...rateLimit },
     cacheEntries: cache.size,
-    authenticated: Boolean(GITHUB_TOKEN),
+    authenticated: Boolean(effective),
+    tokenSource: override ? 'header' : GITHUB_TOKEN ? 'env' : 'none',
   });
 });
 
@@ -796,6 +826,166 @@ api.get('/repos/:owner/:repo/overview', validateRepoParams, async (req, res) => 
   });
 });
 
+// Drill-down: Branches list (lightweight for pre-populating Commits dropdown)
+api.get('/repos/:owner/:repo/branches', validateRepoParams, async (req, res) => {
+  const owner = encodeURIComponent(String(req.params.owner));
+  const repo = encodeURIComponent(String(req.params.repo));
+  const refresh = req.query.refresh === 'true';
+  const defaultBranch = String(req.query.branch || 'main');
+
+  const branchesRes = await ghFetch<Array<Record<string, unknown>>>(
+    `/repos/${owner}/${repo}/branches?per_page=100`,
+    { ttlMs: 180_000, bypassCache: refresh, captureLink: true },
+  );
+
+  if (!branchesRes.ok || !Array.isArray(branchesRes.data)) {
+    res.status(branchesRes.status || 502).json({
+      error: branchesRes.error || 'Failed to load branches.',
+      rateLimit: { ...rateLimit },
+    });
+    return;
+  }
+
+  const branches = branchesRes.data
+    .map((b) => String(b.name || ''))
+    .filter(Boolean);
+  const capped = Boolean(parseLinkLastPage(branchesRes.headers.get('link')));
+
+  res.json({
+    defaultBranch,
+    branches,
+    capped,
+    rateLimit: { ...rateLimit },
+  });
+});
+
+// Drill-down: Workflow run jobs & steps
+api.get('/repos/:owner/:repo/builds/:runId/jobs', validateRepoParams, async (req, res) => {
+  const owner = encodeURIComponent(String(req.params.owner));
+  const repo = encodeURIComponent(String(req.params.repo));
+  const runId = Number(req.params.runId);
+  if (!Number.isInteger(runId) || runId <= 0) {
+    res.status(400).json({ error: 'Invalid workflow run ID.' });
+    return;
+  }
+  const refresh = req.query.refresh === 'true';
+
+  const jobsRes = await ghFetch<{ jobs?: Array<Record<string, unknown>> }>(
+    `/repos/${owner}/${repo}/actions/runs/${runId}/jobs?per_page=30`,
+    { ttlMs: 120_000, bypassCache: refresh },
+  );
+
+  if (!jobsRes.ok || !jobsRes.data) {
+    res.status(jobsRes.status || 502).json({
+      error: jobsRes.error || 'Could not load workflow run jobs.',
+      rateLimit: { ...rateLimit },
+    });
+    return;
+  }
+
+  const jobs = (Array.isArray(jobsRes.data.jobs) ? jobsRes.data.jobs : []).map((job) => {
+    const startedAt = typeof job.started_at === 'string' ? job.started_at : null;
+    const completedAt = typeof job.completed_at === 'string' ? job.completed_at : null;
+    let durationSec: number | null = null;
+    if (startedAt && completedAt) {
+      const s = Date.parse(startedAt);
+      const e = Date.parse(completedAt);
+      if (!Number.isNaN(s) && !Number.isNaN(e) && e >= s) {
+        durationSec = Math.round((e - s) / 1000);
+      }
+    }
+    const rawSteps = Array.isArray(job.steps) ? (job.steps as Array<Record<string, unknown>>) : [];
+    const steps = rawSteps.map((st) => ({
+      number: Number(st.number) || 0,
+      name: String(st.name || 'Step'),
+      status: String(st.status || 'unknown'),
+      conclusion: typeof st.conclusion === 'string' ? st.conclusion : null,
+    }));
+    return {
+      id: Number(job.id) || 0,
+      name: String(job.name || 'Job'),
+      status: String(job.status || 'unknown'),
+      conclusion: typeof job.conclusion === 'string' ? job.conclusion : null,
+      buildState: getBuildStateFromRun(job),
+      durationSec,
+      url: isSafeHttpsUrl(job.html_url),
+      steps,
+    };
+  });
+
+  res.json({
+    runId,
+    jobs,
+    rateLimit: { ...rateLimit },
+  });
+});
+
+// Drill-down: PR review state & diff stats
+api.get('/repos/:owner/:repo/pulls/:number/details', validateRepoParams, async (req, res) => {
+  const owner = encodeURIComponent(String(req.params.owner));
+  const repo = encodeURIComponent(String(req.params.repo));
+  const prNumber = Number(req.params.number);
+  if (!Number.isInteger(prNumber) || prNumber <= 0) {
+    res.status(400).json({ error: 'Invalid pull request number.' });
+    return;
+  }
+  const refresh = req.query.refresh === 'true';
+
+  const [prRes, reviewsRes] = await Promise.all([
+    ghFetch<Record<string, unknown>>(`/repos/${owner}/${repo}/pulls/${prNumber}`, {
+      ttlMs: 180_000,
+      bypassCache: refresh,
+    }),
+    ghFetch<Array<Record<string, unknown>>>(`/repos/${owner}/${repo}/pulls/${prNumber}/reviews?per_page=30`, {
+      ttlMs: 180_000,
+      bypassCache: refresh,
+    }),
+  ]);
+
+  if (!prRes.ok || !prRes.data) {
+    res.status(prRes.status || 502).json({
+      error: prRes.error || 'Could not load pull request details.',
+      rateLimit: { ...rateLimit },
+    });
+    return;
+  }
+
+  const pr = prRes.data;
+  const reviews = Array.isArray(reviewsRes.data) ? reviewsRes.data : [];
+  const latestByReviewer = new Map<string, string>();
+  for (const rev of reviews) {
+    const userObj = (rev.user as Record<string, unknown> | undefined) || {};
+    const login = typeof userObj.login === 'string' ? userObj.login : null;
+    const state = String(rev.state || '').toUpperCase();
+    if (!login || state === 'COMMENTED' || state === 'DISMISSED') continue;
+    latestByReviewer.set(login, state);
+  }
+  const states = Array.from(latestByReviewer.values());
+  const requestedReviewers = Array.isArray(pr.requested_reviewers)
+    ? (pr.requested_reviewers as Array<Record<string, unknown>>)
+        .map((u) => (typeof u.login === 'string' ? u.login : ''))
+        .filter(Boolean)
+    : [];
+
+  let reviewState: 'approved' | 'changes_requested' | 'pending' | 'none' = 'none';
+  if (states.includes('CHANGES_REQUESTED')) reviewState = 'changes_requested';
+  else if (states.includes('APPROVED')) reviewState = 'approved';
+  else if (requestedReviewers.length > 0 || states.includes('PENDING')) reviewState = 'pending';
+
+  const reviewers = Array.from(new Set([...latestByReviewer.keys(), ...requestedReviewers]));
+
+  res.json({
+    number: prNumber,
+    additions: Number(pr.additions) || 0,
+    deletions: Number(pr.deletions) || 0,
+    changedFiles: Number(pr.changed_files) || 0,
+    comments: (Number(pr.comments) || 0) + (Number(pr.review_comments) || 0),
+    reviewState,
+    reviewers,
+    rateLimit: { ...rateLimit },
+  });
+});
+
 // Drill-down: Builds, Deployments & Releases
 api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
   const owner = encodeURIComponent(String(req.params.owner));
@@ -805,10 +995,15 @@ api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
   const encodedBranch = isValidBranch(defaultBranch)
     ? encodeURIComponent(defaultBranch)
     : 'main';
+  const runBranchParam = typeof req.query.runBranch === 'string' ? req.query.runBranch.trim() : '';
+  const runBranchQuery =
+    runBranchParam && isValidBranch(runBranchParam)
+      ? `&branch=${encodeURIComponent(runBranchParam)}`
+      : '';
 
   const [runsRes, deploymentsRes, releasesRes, statusRes] = await Promise.all([
     ghFetch<{ workflow_runs?: Array<Record<string, unknown>>; total_count?: number }>(
-      `/repos/${owner}/${repo}/actions/runs?per_page=30`,
+      `/repos/${owner}/${repo}/actions/runs?per_page=30${runBranchQuery}`,
       { ttlMs: 90_000, bypassCache: refresh },
     ),
     ghFetch<Array<Record<string, unknown>>>(
@@ -873,6 +1068,7 @@ api.get('/repos/:owner/:repo/builds', validateRepoParams, async (req, res) => {
     id: Number(rel.id) || 0,
     tagName: String(rel.tag_name || ''),
     name: String(rel.name || rel.tag_name || ''),
+    body: typeof rel.body === 'string' ? rel.body.slice(0, 12_000) : null,
     prerelease: Boolean(rel.prerelease),
     draft: Boolean(rel.draft),
     publishedAt: typeof rel.published_at === 'string' ? rel.published_at : null,
@@ -1321,16 +1517,28 @@ api.get('/repos/:owner/:repo/insights', validateRepoParams, async (req, res) => 
     ),
   ]);
 
-  const activity = Array.isArray(activityRes.data)
-    ? activityRes.data.slice(-26).map((w) => ({
-        week: w.week * 1000,
-        label: new Date(w.week * 1000).toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-        }),
-        commits: Number(w.total) || 0,
-      }))
+  const recentActivityWeeks = Array.isArray(activityRes.data)
+    ? activityRes.data.slice(-26)
     : [];
+
+  const activity = recentActivityWeeks.map((w) => ({
+    week: w.week * 1000,
+    label: new Date(w.week * 1000).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    }),
+    commits: Number(w.total) || 0,
+  }));
+
+  const heatmap: Array<{ date: string; count: number }> = [];
+  for (const w of recentActivityWeeks) {
+    const days = Array.isArray(w.days) ? w.days : [];
+    for (let i = 0; i < days.length && i < 7; i += 1) {
+      const dayMs = (w.week + i * 86_400) * 1000;
+      const dateStr = new Date(dayMs).toISOString().slice(0, 10);
+      heatmap.push({ date: dateStr, count: Number(days[i]) || 0 });
+    }
+  }
 
   const contributors = Array.isArray(contributorsRes.data)
     ? contributorsRes.data.map((u) => ({
@@ -1360,6 +1568,7 @@ api.get('/repos/:owner/:repo/insights', validateRepoParams, async (req, res) => 
   res.json({
     activityReady: activity.length > 0,
     activity,
+    heatmap,
     contributors,
     languages,
     rateLimit: { ...rateLimit },

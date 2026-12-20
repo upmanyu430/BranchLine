@@ -1,14 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpDown,
+  ChevronDown,
   ChevronRight,
+  Download,
   ExternalLink,
   Plus,
   Search,
+  Tag,
   Trash2,
 } from 'lucide-react';
 import type { BuildState, RepoOverview, WatchedRepo } from '../types/github';
+import {
+  downloadCsvReport,
+  downloadMarkdownReport,
+  downloadWatchlistJson,
+} from '../lib/exportReport';
 import {
   formatCompact,
   formatNumber,
@@ -24,31 +32,51 @@ type SortField = 'pushed' | 'commits' | 'merges' | 'worktrees' | 'name';
 
 interface OverviewViewProps {
   watchlist: WatchedRepo[];
+  groups: string[];
   overviews: Record<string, RepoOverview>;
   loadingMap: Record<string, boolean>;
   errorMap: Record<string, string>;
   onSelectRepo: (owner: string, repo: string) => void;
   onRemoveRepo: (fullName: string) => void;
+  onSetRepoGroup: (fullName: string, group: string) => void;
   onOpenAddModal: () => void;
   onRetryRepo: (owner: string, repo: string) => void;
   onResetDefaults: () => void;
+  onNotify: (msg: string) => void;
 }
 
 export function OverviewView({
   watchlist,
+  groups,
   overviews,
   loadingMap,
   errorMap,
   onSelectRepo,
   onRemoveRepo,
+  onSetRepoGroup,
   onOpenAddModal,
   onRetryRepo,
   onResetDefaults,
+  onNotify,
 }: OverviewViewProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
   const [sortField, setSortField] = useState<SortField>('pushed');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    function onDown(e: MouseEvent) {
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+        setExportOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [exportOpen]);
 
   const aggregate = useMemo(() => {
     let passing = 0;
@@ -91,8 +119,11 @@ export function OverviewView({
     const filtered = watchlist.filter((item) => {
       const ov = overviews[item.fullName.toLowerCase()];
       if (q) {
-        const hay = `${item.fullName} ${ov?.description || ''} ${ov?.language || ''}`.toLowerCase();
+        const hay = `${item.fullName} ${item.group || ''} ${ov?.description || ''} ${ov?.language || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
+      }
+      if (groupFilter !== 'all' && (item.group || '') !== groupFilter) {
+        return false;
       }
       if (statusFilter !== 'all') {
         const state: BuildState = ov?.buildState || 'none';
@@ -124,7 +155,7 @@ export function OverviewView({
     });
 
     return filtered;
-  }, [watchlist, overviews, query, statusFilter, sortField, sortDir]);
+  }, [watchlist, overviews, query, groupFilter, statusFilter, sortField, sortDir]);
 
   function toggleSort(field: SortField) {
     if (sortField === field) {
@@ -257,38 +288,117 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Toolbar: Segmented filter + Search */}
+      {/* Toolbar: Segmented filter + Search + Export */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
-          {filterOptions.map((opt, idx) => (
-            <button
-              key={opt.id}
-              onClick={() => setStatusFilter(opt.id)}
-              className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                idx > 0 ? 'border-l-2 border-[#111111]' : ''
-              } ${
-                statusFilter === opt.id
-                  ? 'bg-[#111111] text-[#D8FF3E]'
-                  : 'text-[#111111] hover:bg-[#F4F0E6]'
-              }`}
-            >
-              {opt.label} <span className="opacity-70">{opt.count}</span>
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex flex-wrap border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
+            {filterOptions.map((opt, idx) => (
+              <button
+                key={opt.id}
+                onClick={() => setStatusFilter(opt.id)}
+                className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  idx > 0 ? 'border-l-2 border-[#111111]' : ''
+                } ${
+                  statusFilter === opt.id
+                    ? 'bg-[#111111] text-[#D8FF3E]'
+                    : 'text-[#111111] hover:bg-[#F4F0E6]'
+                }`}
+              >
+                {opt.label} <span className="opacity-70">{opt.count}</span>
+              </button>
+            ))}
+          </div>
+
+          {groups.length > 0 && (
+            <div className="inline-flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setGroupFilter('all')}
+                className={`px-2.5 py-1.5 border-2 border-[#111111] text-[11px] font-bold ${
+                  groupFilter === 'all' ? 'bg-[#D8FF3E] text-[#111111]' : 'bg-white text-[#111111] hover:bg-[#F4F0E6]'
+                }`}
+              >
+                All groups
+              </button>
+              {groups.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGroupFilter(groupFilter === g ? 'all' : g)}
+                  className={`px-2.5 py-1.5 border-2 border-[#111111] text-[11px] font-bold ${
+                    groupFilter === g ? 'bg-[#D8FF3E] text-[#111111]' : 'bg-white text-[#111111] hover:bg-[#F4F0E6]'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter repositories…"
-            className="nb-input w-full pl-9 pr-3 py-2 text-xs font-bold placeholder:text-[#737373] placeholder:font-normal"
-          />
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252] stroke-[2.5]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter repositories…"
+              className="nb-input w-full pl-9 pr-3 py-2 text-xs font-bold placeholder:text-[#737373] placeholder:font-normal"
+            />
+          </div>
+
+          <div ref={exportRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setExportOpen((o) => !o)}
+              className="nb-btn inline-flex items-center gap-1.5 bg-white px-3 py-2 text-xs font-bold text-[#111111] whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span className="hidden sm:inline">Export</span>
+              <ChevronDown className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+            </button>
+            {exportOpen && (
+              <div className="nb-surface absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden bg-white">
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadMarkdownReport(watchlist, overviews);
+                    setExportOpen(false);
+                    onNotify('Downloaded Markdown report');
+                  }}
+                  className="block w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#111111] hover:bg-[#D8FF3E]"
+                >
+                  Markdown report (.md)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadCsvReport(watchlist, overviews);
+                    setExportOpen(false);
+                    onNotify('Downloaded CSV snapshot');
+                  }}
+                  className="block w-full border-t-2 border-[#111111]/15 px-3.5 py-2.5 text-left text-xs font-bold text-[#111111] hover:bg-[#D8FF3E]"
+                >
+                  CSV snapshot (.csv)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadWatchlistJson(watchlist);
+                    setExportOpen(false);
+                    onNotify('Exported watchlist JSON');
+                  }}
+                  className="block w-full border-t-2 border-[#111111]/15 px-3.5 py-2.5 text-left text-xs font-bold text-[#111111] hover:bg-[#D8FF3E]"
+                >
+                  Watchlist JSON (.json)
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -449,6 +559,11 @@ export function OverviewView({
                               {ov.latestRelease.tagName}
                             </span>
                           )}
+                          {item.group && (
+                            <span className="border border-[#111111] bg-[#F4F0E6] px-1.5 py-0.5 text-[10px] font-bold text-[#111111] whitespace-nowrap shrink-0">
+                              {item.group}
+                            </span>
+                          )}
                         </div>
                         <div className="mt-1 flex items-center gap-2 text-xs text-[#525252] truncate">
                           {ov?.language && (
@@ -562,6 +677,28 @@ export function OverviewView({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = window.prompt(
+                                `Group label for ${item.fullName} (leave empty to clear):`,
+                                item.group || '',
+                              );
+                              if (next !== null) {
+                                onSetRepoGroup(item.fullName, next);
+                                onNotify(
+                                  next.trim()
+                                    ? `Assigned ${item.repo} to "${next.trim()}"`
+                                    : `Cleared group for ${item.repo}`,
+                                );
+                              }
+                            }}
+                            className="p-1.5 border-2 border-transparent text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                            title="Set group tag"
+                            aria-label={`Set group tag for ${item.fullName}`}
+                          >
+                            <Tag className="h-3.5 w-3.5 stroke-[2.5]" />
+                          </button>
                           <a
                             href={ghHref}
                             target="_blank"

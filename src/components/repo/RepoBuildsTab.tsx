@@ -1,23 +1,59 @@
-import { useMemo, useState } from 'react';
-import { ExternalLink, Rocket, Tag } from 'lucide-react';
-import type { BuildsResponse, BuildState } from '../../types/github';
+import { Fragment, useMemo, useState } from 'react';
+import { ChevronDown, ExternalLink, Loader2, Rocket, Tag } from 'lucide-react';
+import type { BuildJob, BuildsResponse, BuildState, RateLimitInfo } from '../../types/github';
+import { fetchBuildJobs } from '../../lib/githubApi';
 import { formatDuration, formatNumber, formatRelativeTime, safeUrl } from '../../lib/format';
 import { BuildStatusIndicator } from '../BuildStatusIndicator';
 
 type RunFilter = 'all' | 'passing' | 'building' | 'failed';
 
 export function RepoBuildsTab({
+  owner,
+  repo,
   data,
   loading,
   error,
+  pinnedBranches,
+  activeRunBranch,
+  onRunBranchChange,
+  onRateLimitUpdate,
   onRetry,
 }: {
+  owner: string;
+  repo: string;
   data: BuildsResponse | null;
   loading: boolean;
   error: string | null;
+  pinnedBranches: string[];
+  activeRunBranch: string;
+  onRunBranchChange: (branch: string) => void;
+  onRateLimitUpdate: (rl: RateLimitInfo) => void;
   onRetry: () => void;
 }) {
   const [filter, setFilter] = useState<RunFilter>('all');
+  const [expandedRunId, setExpandedRunId] = useState<number | null>(null);
+  const [jobsMap, setJobsMap] = useState<Record<number, BuildJob[]>>({});
+  const [jobsLoadingRunId, setJobsLoadingRunId] = useState<number | null>(null);
+  const [expandedReleaseId, setExpandedReleaseId] = useState<number | null>(null);
+
+  async function toggleRunJobs(runId: number) {
+    if (expandedRunId === runId) {
+      setExpandedRunId(null);
+      return;
+    }
+    setExpandedRunId(runId);
+    if (jobsMap[runId]) return;
+    setJobsLoadingRunId(runId);
+    try {
+      const res = await fetchBuildJobs(owner, repo, runId);
+      setJobsMap((prev) => ({ ...prev, [runId]: res.jobs }));
+      onRateLimitUpdate(res.rateLimit);
+    } catch {
+      // keep row expandable silently
+    } finally {
+      setJobsLoadingRunId((cur) => (cur === runId ? null : cur));
+    }
+  }
 
   const filteredRuns = useMemo(() => {
     const runs = data?.runs || [];
@@ -158,22 +194,50 @@ export function RepoBuildsTab({
       {/* Filter bar + Workflow Runs Table */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
-            {filterButtons.map((opt, idx) => (
-              <button
-                key={opt.id}
-                onClick={() => setFilter(opt.id)}
-                className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap tabular-nums ${
-                  idx > 0 ? 'border-l-2 border-[#111111]' : ''
-                } ${
-                  filter === opt.id
-                    ? 'bg-[#111111] text-[#D8FF3E]'
-                    : 'text-[#111111] hover:bg-[#F4F0E6]'
-                }`}
-              >
-                {opt.label} <span className="opacity-70">{opt.count}</span>
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex border-2 border-[#111111] bg-white shadow-[2px_2px_0px_0px_#111111]">
+              {filterButtons.map((opt, idx) => (
+                <button
+                  key={opt.id}
+                  onClick={() => setFilter(opt.id)}
+                  className={`px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap tabular-nums ${
+                    idx > 0 ? 'border-l-2 border-[#111111]' : ''
+                  } ${
+                    filter === opt.id
+                      ? 'bg-[#111111] text-[#D8FF3E]'
+                      : 'text-[#111111] hover:bg-[#F4F0E6]'
+                  }`}
+                >
+                  {opt.label} <span className="opacity-70">{opt.count}</span>
+                </button>
+              ))}
+            </div>
+
+            {pinnedBranches.length > 0 && (
+              <div className="inline-flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onRunBranchChange('')}
+                  className={`border-2 border-[#111111] px-2.5 py-1.5 text-[11px] font-bold ${
+                    !activeRunBranch ? 'bg-[#D8FF3E] text-[#111111]' : 'bg-white text-[#111111] hover:bg-[#F4F0E6]'
+                  }`}
+                >
+                  All branches
+                </button>
+                {pinnedBranches.map((br) => (
+                  <button
+                    key={br}
+                    type="button"
+                    onClick={() => onRunBranchChange(activeRunBranch === br ? '' : br)}
+                    className={`border-2 border-[#111111] px-2.5 py-1.5 font-mono text-[11px] font-bold ${
+                      activeRunBranch === br ? 'bg-[#D8FF3E] text-[#111111]' : 'bg-white text-[#111111] hover:bg-[#F4F0E6]'
+                    }`}
+                  >
+                    {br}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <span className="font-mono text-xs font-bold text-[#525252] tabular-nums">
             {filteredRuns.length} workflow runs
@@ -208,8 +272,11 @@ export function RepoBuildsTab({
                 ) : (
                   filteredRuns.map((run) => {
                     const href = safeUrl(run.url);
+                    const isExpanded = expandedRunId === run.id;
+                    const jobs = jobsMap[run.id];
                     return (
-                      <tr key={run.id} className="hover:bg-[#FAF7EE]">
+                      <Fragment key={run.id}>
+                      <tr className="hover:bg-[#FAF7EE]">
                         <td className="py-3 pl-4 pr-3 align-middle">
                           <BuildStatusIndicator state={run.buildState} />
                         </td>
@@ -242,19 +309,105 @@ export function RepoBuildsTab({
                           {formatRelativeTime(run.updatedAt || run.createdAt)}
                         </td>
                         <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
-                          {href && (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
-                              aria-label={`Open run ${run.runNumber} on GitHub`}
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void toggleRunJobs(run.id)}
+                              className={`border-2 p-1 text-[#111111] ${
+                                isExpanded
+                                  ? 'border-[#111111] bg-[#D8FF3E]'
+                                  : 'border-transparent hover:border-[#111111] hover:bg-white'
+                              }`}
+                              title="Toggle jobs and failed steps"
+                              aria-label={`Toggle jobs for run ${run.runNumber}`}
                             >
-                              <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </a>
-                          )}
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 stroke-[2.5] transition-transform ${
+                                  isExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                            {href && (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex border-2 border-transparent p-1 text-[#525252] hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                                aria-label={`Open run ${run.runNumber} on GitHub`}
+                              >
+                                <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
+                              </a>
+                            )}
+                          </div>
                         </td>
                       </tr>
+                      {isExpanded && (
+                        <tr className="bg-[#FAF7EE]">
+                          <td colSpan={7} className="px-4 py-3">
+                            {jobsLoadingRunId === run.id ? (
+                              <span className="inline-flex items-center gap-2 text-xs font-bold text-[#525252]">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin stroke-[2.5]" />
+                                Loading workflow jobs &amp; steps…
+                              </span>
+                            ) : jobs && jobs.length > 0 ? (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                {jobs.map((job) => {
+                                  const jobHref = safeUrl(job.url);
+                                  const failedSteps = job.steps.filter(
+                                    (s) => s.conclusion === 'failure' || s.conclusion === 'timed_out',
+                                  );
+                                  return (
+                                    <div
+                                      key={job.id}
+                                      className="border-2 border-[#111111] bg-white p-3 space-y-1.5"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate font-bold text-[#111111]">
+                                          {job.name}
+                                        </span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                          <BuildStatusIndicator state={job.buildState} compact />
+                                          <span className="font-mono text-[11px] font-bold text-[#525252] tabular-nums">
+                                            {formatDuration(job.durationSec)}
+                                          </span>
+                                          {jobHref && (
+                                            <a
+                                              href={jobHref}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              className="text-[#111111] hover:opacity-70"
+                                              aria-label={`Open job ${job.name}`}
+                                            >
+                                              <ExternalLink className="h-3 w-3 stroke-[2.5]" />
+                                            </a>
+                                          )}
+                                        </div>
+                                      </div>
+                                      {failedSteps.length > 0 && (
+                                        <div className="border-t border-[#111111]/15 pt-1.5 space-y-1">
+                                          {failedSteps.map((st) => (
+                                            <p
+                                              key={st.number}
+                                              className="font-mono text-[11px] font-bold text-[#9F1239]"
+                                            >
+                                              ✗ Step {st.number}: {st.name}
+                                            </p>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <span className="text-xs font-medium text-[#525252]">
+                                No job details available for this run.
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })
                 )}
@@ -309,35 +462,59 @@ export function RepoBuildsTab({
             <ul className="divide-y-2 divide-[#111111]/15 text-xs">
               {data.releases.map((rel) => {
                 const href = safeUrl(rel.url);
+                const isExpanded = expandedReleaseId === rel.id;
+                const hasNotes = Boolean(rel.body && rel.body.trim());
                 return (
-                  <li key={rel.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0 truncate">
-                      <span className="font-mono font-bold text-[#111111]">
-                        {rel.tagName}
-                      </span>
-                      {rel.prerelease && (
-                        <span className="ml-2 font-bold text-[#B45309]">Pre-release</span>
-                      )}
-                      {rel.name && rel.name !== rel.tagName && (
-                        <span className="ml-2 text-[#525252]">{rel.name}</span>
-                      )}
+                  <li key={rel.id} className="py-2.5 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 truncate">
+                        {hasNotes ? (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedReleaseId(isExpanded ? null : rel.id)}
+                            className="inline-flex items-center gap-1.5 font-mono font-bold text-[#111111] hover:underline"
+                          >
+                            <ChevronDown
+                              className={`h-3 w-3 stroke-[2.5] transition-transform ${
+                                isExpanded ? 'rotate-180' : ''
+                              }`}
+                            />
+                            <span>{rel.tagName}</span>
+                          </button>
+                        ) : (
+                          <span className="font-mono font-bold text-[#111111]">
+                            {rel.tagName}
+                          </span>
+                        )}
+                        {rel.prerelease && (
+                          <span className="ml-2 font-bold text-[#B45309]">Pre-release</span>
+                        )}
+                        {rel.name && rel.name !== rel.tagName && (
+                          <span className="ml-2 text-[#525252]">{rel.name}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="font-mono tabular-nums text-[#525252]">
+                          {formatRelativeTime(rel.publishedAt)}
+                        </span>
+                        {href && (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[#111111] hover:opacity-70"
+                            aria-label={`Open release ${rel.tagName}`}
+                          >
+                            <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="font-mono tabular-nums text-[#525252]">
-                        {formatRelativeTime(rel.publishedAt)}
-                      </span>
-                      {href && (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[#111111] hover:opacity-70"
-                          aria-label={`Open release ${rel.tagName}`}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
-                        </a>
-                      )}
-                    </div>
+                    {isExpanded && hasNotes && (
+                      <pre className="whitespace-pre-wrap break-words border-2 border-[#111111] bg-[#F4F0E6] p-3 font-mono text-[11px] leading-relaxed text-[#111111] max-h-64 overflow-y-auto">
+                        {rel.body}
+                      </pre>
+                    )}
                   </li>
                 );
               })}

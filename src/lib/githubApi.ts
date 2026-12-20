@@ -1,14 +1,23 @@
 import type {
+  BranchesResponse,
+  BuildJobsResponse,
   BuildsResponse,
   CommitsResponse,
   InsightsResponse,
   MergesResponse,
+  PrDetailsResponse,
   RateLimitInfo,
   RepoOverview,
   UserRepoOption,
   ValidatedRepo,
   WorktreesResponse,
 } from '../types/github';
+
+let sessionTokenHeader = '';
+
+export function setSessionTokenHeader(token: string) {
+  sessionTokenHeader = token.trim();
+}
 
 export class ApiError extends Error {
   status: number;
@@ -25,7 +34,11 @@ export class ApiError extends Error {
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const headers: Record<string, string> = {};
+  if (sessionTokenHeader) {
+    headers['X-GitHub-Token'] = sessionTokenHeader;
+  }
+  const res = await fetch(url, { headers });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new ApiError(
@@ -43,7 +56,12 @@ function repoBase(owner: string, repo: string) {
 }
 
 export function getApiStatus() {
-  return fetchJson<{ rateLimit: RateLimitInfo; cacheEntries: number }>('/api/github/status');
+  return fetchJson<{
+    rateLimit: RateLimitInfo;
+    cacheEntries: number;
+    authenticated?: boolean;
+    tokenSource?: 'header' | 'env' | 'none';
+  }>('/api/github/status');
 }
 
 export function validateRepo(target: string) {
@@ -62,10 +80,48 @@ export function fetchRepoOverview(owner: string, repo: string, refresh = false) 
   return fetchJson<RepoOverview>(`${repoBase(owner, repo)}/overview${q}`);
 }
 
-export function fetchRepoBuilds(owner: string, repo: string, branch: string, refresh = false) {
+export function fetchRepoBranches(
+  owner: string,
+  repo: string,
+  branch: string,
+  refresh = false,
+) {
   const params = new URLSearchParams({ branch });
   if (refresh) params.set('refresh', 'true');
+  return fetchJson<BranchesResponse>(`${repoBase(owner, repo)}/branches?${params.toString()}`);
+}
+
+export function fetchRepoBuilds(
+  owner: string,
+  repo: string,
+  branch: string,
+  refresh = false,
+  runBranch?: string,
+) {
+  const params = new URLSearchParams({ branch });
+  if (runBranch) params.set('runBranch', runBranch);
+  if (refresh) params.set('refresh', 'true');
   return fetchJson<BuildsResponse>(`${repoBase(owner, repo)}/builds?${params.toString()}`);
+}
+
+export function fetchBuildJobs(
+  owner: string,
+  repo: string,
+  runId: number,
+  refresh = false,
+) {
+  const q = refresh ? '?refresh=true' : '';
+  return fetchJson<BuildJobsResponse>(`${repoBase(owner, repo)}/builds/${runId}/jobs${q}`);
+}
+
+export function fetchPrDetails(
+  owner: string,
+  repo: string,
+  prNumber: number,
+  refresh = false,
+) {
+  const q = refresh ? '?refresh=true' : '';
+  return fetchJson<PrDetailsResponse>(`${repoBase(owner, repo)}/pulls/${prNumber}/details${q}`);
 }
 
 export function fetchRepoWorktrees(owner: string, repo: string, branch: string, refresh = false) {
